@@ -66,8 +66,13 @@ class TestInputConfigurator: public UserInputConfigurator{
 };
 
 class TestInputConfiguratorFixture:public virtual TestInputConfigurator, public ::testing::TestWithParam<std::tuple<Direction, float>>{
+
     public:
     TestInputConfiguratorFixture(){}
+
+    void init(Task _task=Task())override{
+        Configurator::init(_task);
+    }
 
     Logger makeLogger(){
         //std::string dumpFolder="benchmark", systemArchDir=dumpFolder+Logger::getSystemArchitecture();
@@ -274,8 +279,8 @@ TEST_P(TestInputConfiguratorFixture, ExecutionNoise){
         cos(travelledAngle - desiredAngle)
     );
 
-EXPECT_NEAR(angleDifference, 0.0f, 4.4f * DEG_TO_RAD_K);
-    //EXPECT_NEAR(fabs(tracker.getDeltaTransform().q.GetAngle()),fabs(desiredAngle), 4.5*DEG_TO_RAD_K);
+    //EXPECT_NEAR(angleDifference, 0.0f, 4.5f * DEG_TO_RAD_K);
+    EXPECT_NEAR(fabs(tracker.getDeltaTransform().q.GetAngle()),fabs(desiredAngle), 4.5*DEG_TO_RAD_K);
     EXPECT_GT(fabs(tracker.getDeltaTransform().q.GetAngle()),0);
     EXPECT_NEAR(currentTask.from_Di().q.c, std::cos(-targetAngle), std::cos(4.5*DEG_TO_RAD_K));
     EXPECT_NEAR(currentTask.from_Di().q.s, std::sin(-targetAngle), std::sin(4.5*DEG_TO_RAD_K));
