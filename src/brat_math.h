@@ -28,14 +28,5 @@ namespace math {
 	b2Transform solveAxB(const b2Transform& x, const b2Transform & B); //solve for A
 };
 
-/**
- * @brief Calculates transform between disturbance poses
- * 
- * @param result 
- * @param t_new transform of the new disturbance
- * @param t_tracked transform of tracked disturbance
- */
-void calc_transform(b2Transform & result, b2Transform t_new, b2Transform t_prev);
-
 bool isTurning(Direction);
 #endif
