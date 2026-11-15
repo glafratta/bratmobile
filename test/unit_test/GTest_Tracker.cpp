@@ -267,7 +267,15 @@ TEST_P(TestInputConfiguratorFixture, ExecutionNoise){
                                 //test value    //how far robot went            //desired angle                         //stop angle 
 	logger.log("%f\t%f\t%f\t%f\t%f\t%i\n", angleError, travelled_transform.q.GetAngle(), currentTask.from_Di().q.GetAngle(), b2Mul(errorTransform, travelled_transform).q.GetAngle(), desiredAngle, steps);
     logger.~Logger();
-    EXPECT_NEAR(fabs(tracker.getDeltaTransform().q.GetAngle()),fabs(desiredAngle), 4.5*DEG_TO_RAD_K);
+    float travelledAngle = tracker.getDeltaTransform().q.GetAngle();
+
+    float angleDifference = atan2(
+        sin(travelledAngle - desiredAngle),
+        cos(travelledAngle - desiredAngle)
+    );
+
+EXPECT_NEAR(angleDifference, 0.0f, 4.4f * DEG_TO_RAD_K);
+    //EXPECT_NEAR(fabs(tracker.getDeltaTransform().q.GetAngle()),fabs(desiredAngle), 4.5*DEG_TO_RAD_K);
     EXPECT_GT(fabs(tracker.getDeltaTransform().q.GetAngle()),0);
     EXPECT_NEAR(currentTask.from_Di().q.c, std::cos(-targetAngle), std::cos(4.5*DEG_TO_RAD_K));
     EXPECT_NEAR(currentTask.from_Di().q.s, std::sin(-targetAngle), std::sin(4.5*DEG_TO_RAD_K));

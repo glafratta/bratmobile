@@ -1,5 +1,4 @@
 #include "attentive.h"
-const bool DEBUG=false;
 
 const bool DEBUG=true;
 
