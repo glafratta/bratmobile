@@ -77,8 +77,8 @@ TrackingResult ClosedLoop_Tracker::get_transform(const Task & t, const Coordinat
     }
     result.observed_disturbance=*new_d_it;
     correctAngle(result.observed_disturbance.bf, t.get_disturbance().bodyFeatures());
-    //calc_transform(result.displacement, result.observed_disturbance.pose(), t.get_disturbance().pose());
-    result.displacement = b2MulT(t.get_disturbance().pose(), result.observed_disturbance.pose());
+    calc_transform(result.displacement, result.observed_disturbance.pose(), t.get_disturbance().pose());
+    //result.displacement = b2MulT(t.get_disturbance().pose(), result.observed_disturbance.pose());
     result.displacement=-result.displacement;
     return result;
 }

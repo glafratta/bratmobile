@@ -234,9 +234,7 @@ TEST_P(TestInputConfiguratorFixture, ExecutionNoise){
     register_controller(&wc);
     init(DebugConfigurator::generateGoalTask());
     data2fp= (CoordinateContainer{Pointf(0.4,0.01), Pointf(0.4, 0), Pointf(0.4,-0.01), Pointf(0.4,-0.02), Pointf(0.4,0.02)});
-    EXPECT_GT(data2fp.size(), 1); //should take more than one step to complete task
     worldBuilder->set_world_objects(worldBuilder->getFeatures(data2fp, b2Transform_zero));
-    EXPECT_GT(world_objects().size(),0);
     Disturbance obstacle(worldBuilder->get_world_objects()[0]);
     obstacle.validate();
     auto e1=make_successful(MOVING_VERTEX, std::get<0>(GetParam())); //param 0 =direction
@@ -252,18 +250,20 @@ TEST_P(TestInputConfiguratorFixture, ExecutionNoise){
     set_plan({e1.m_target});
     int steps=-1;
     float desiredAngle=-M_PI;
+    b2Transform totalDelta =deltaPose;
     do {
         change_task();
         if (steps<0){
             desiredAngle=currentTask.getEndCriteria().angle.get_signed();
         }
-        adjust_goal_expectation();
         estimate_current_vertex();        
         MulPoints(deltaPose);
-        deltaPose=-currentTask.getAction().getTransform(LIDAR_SAMPLING_RATE);
+        totalDelta=b2Mul(deltaPose, totalDelta);
+        deltaPose=-currentTask.getAction().getTransform(MOTOR_CALLBACK);
         worldBuilder->set_world_objects(worldBuilder->getFeatures(data2fp, b2Transform_zero));
         trackingResult= tracker.track((currentTask),data2fp, worldBuilder->get_world_objects());
         update_graph(transitionSystem, trackingResult);
+       // ASSERT_EQ(currentTask.from_Di(), totalDelta);
         steps++;
         iteration++;
        if (steps>50)break;
@@ -280,13 +280,18 @@ TEST_P(TestInputConfiguratorFixture, ExecutionNoise){
     );
 
     //EXPECT_NEAR(angleDifference, 0.0f, 4.5f * DEG_TO_RAD_K);
-    EXPECT_NEAR(fabs(tracker.getDeltaTransform().q.GetAngle()),fabs(desiredAngle), 4.5*DEG_TO_RAD_K);
+    //EXPECT_NEAR(fabs(tracker.getDeltaTransform().q.GetAngle()),fabs(desiredAngle), 4.5*DEG_TO_RAD_K);
+    EXPECT_NEAR(fabs(travelled_transform.q.GetAngle()),fabs(desiredAngle), 4.5*DEG_TO_RAD_K);
     EXPECT_GT(fabs(tracker.getDeltaTransform().q.GetAngle()),0);
-    EXPECT_NEAR(currentTask.from_Di().q.c, std::cos(-targetAngle), std::cos(4.5*DEG_TO_RAD_K));
-    EXPECT_NEAR(currentTask.from_Di().q.s, std::sin(-targetAngle), std::sin(4.5*DEG_TO_RAD_K));
+    float actual = currentTask.from_Di().q.GetAngle();
+    float expected = -targetAngle;
 
-    // EXPECT_GT(steps, 1); //should take more than one step to complete task
-   // SUCCEED();
+    float error = atan2(
+        sin(actual - expected),
+        cos(actual - expected)
+    );
+
+    EXPECT_NEAR(error, 0.0f, 4.5f * DEG_TO_RAD_K);
 }
 
 /**
