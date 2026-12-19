@@ -3,7 +3,6 @@
 #include <dirent.h>
 #include <thread>
 #include <filesystem>
-#include <ncurses.h>
 #include <fstream>
 #include <algorithm>
 #include <random>

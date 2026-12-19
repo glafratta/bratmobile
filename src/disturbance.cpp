@@ -91,7 +91,7 @@ float BodyFeatures::length()const{
     return halfLength*2;
 }
 
-float DBodyFeatures::area()const{
+float BodyFeatures::area()const{
     return width()*length();
 }
 
@@ -129,9 +129,9 @@ Disturbance::Disturbance(AffordanceIndex i, b2Vec2 p){
     valid =1;
 }    
 
-Disturbance::Disturbance(AffordanceIndex i, b2Vec2 p){
+Disturbance::Disturbance(AffordanceIndex i, b2Vec2 p, float a){
     affordanceIndex = i;
-    bf.pose.Set(p, 0);
+    bf.pose.Set(p, a);
     valid =1;
 }    
 

@@ -100,7 +100,7 @@ struct Disturbance{
 
     Disturbance(AffordanceIndex i, b2Vec2 p, float a);
 
-    Disturbance(BodyFeatures _bf): bf(_bf);
+    Disturbance(BodyFeatures _bf);
 
     Disturbance(b2Body* b);
 

@@ -75,7 +75,7 @@ int Configurator::getIteration(){
 	return iteration;
 }
 
-void Configurator::addIteration(int i=1){
+void Configurator::addIteration(int i){
 	iteration+=i;
 }
 
