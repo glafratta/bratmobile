@@ -4,37 +4,6 @@
 #include "worldbuilder.h"
 #include "task.h"
 
-class Configurator; 
-
-/**
-* Input/Output interface for Configurator
-*/
-// class IOInterface{
-// 	protected:
-// 	bool ready=false;
-// 	public:
-// 	IOInterface()=default;
-
-// 	bool isReady(){
-// 		return ready;
-// 	}
-
-// 	void setReady(bool b){
-// 		ready=b;
-// 	}
-
-// };
-
-/**
-* Receives LIDAR data
-*/
-// class LIDAR_In:public IOInterface{ 
-// public:
-// 	bool debugOn=0;
-// 	int iteration=0;
-// 	bool stop=0;
-// 	CoordinateContainer data2fp;
-// };
 
 /**
 * Output from Configurator to Motors
@@ -50,21 +19,11 @@ class MotorInterface {
 
 	MotorInterface(float kp, float ki, float kd):Kp(kp), Ki(ki), Kd(kd){}
 
-	void getData(const Task::Action &a){
-		L=a.getLWheelSpeed();
-		R=a.getRWheelSpeed();
-	}
+	void getData(const Task::Action &a);
 
-	float get_L(){
-		float f=L*L_gain;
-		return f;
-	}
+	float get_L();
 
-	float get_R(){
-		float f=R*R_gain;
-		return f;
-	}
-
+	float get_R();
 	/**
 	 * @brief Adjusts L/R wheel gain, implements a PID controller with option to turn it into cascaded controller
 	 * 
@@ -95,16 +54,9 @@ class MotorInterface {
 	float outer_loop(float e);
 
 
-	void reset(){
-		L_gain=1.0f;
-		R_gain=1.0f;
-		reset_error();
-	}
+	void reset();
 
-	void reset_error(){
-		integral=0;
-		prev_error=0;
-	}
+	void reset_error();
 
 };	
 

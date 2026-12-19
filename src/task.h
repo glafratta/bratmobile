@@ -181,8 +181,9 @@ class Listener : public b2ContactListener {
     std::vector <b2Body*> collisions;
     public:
     Listener(){}
-    Listener(Disturbance * _d): d_ptr(_d){}
-        void BeginContact(b2Contact * contact) {
+    Listener(Disturbance * _d): d_ptr(_d)= default;
+
+    void BeginContact(b2Contact * contact) {
         b2Fixture * fixtureA= contact->GetFixtureA();
         b2Fixture * fixtureB= contact->GetFixtureB();
         b2BodyUserData bodyData = fixtureA->GetBody()->GetUserData();
@@ -213,11 +214,11 @@ class Listener : public b2ContactListener {
             }
             collisions.push_back(other);
             }       
-        }
+    }
 
-        std::vector <b2Body*> get_collisions(){
-            return collisions;
-        }
+    std::vector <b2Body*> get_collisions(){
+        return collisions;
+    }
 	};
 
 public:
@@ -256,8 +257,6 @@ void setEndCriteria(const Distance& distance);
 void setEndCriteria(const EndCriteria & ec){
     endCriteria=ec;
 }
-
-// void adjustEndCriteria(b2Transform t){endCriteria.adjust(t);}
 
 /**
  * @brief Check if this task has ended based on state information (default are info for the task which calls the method)

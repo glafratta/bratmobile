@@ -7,12 +7,6 @@
 
 /** \file */
 
-/**
- * @brief Contains the frontier (first) and the connecting vertices
- * 
- */
-//typedef std::pair<vertexDescriptor, std::vector<vertexDescriptor>> Frontier;
-
 
 struct Frontier{
     vertexDescriptor frontier=TransitionSystem::null_vertex();
@@ -201,19 +195,6 @@ class HorizonStarPlanner:public Planner{
      * @param goal the vertex where the goal is reach
      */
     void addToPriorityQueue(const Frontier &f, std::vector<Frontier>& queue, TransitionSystem &g,const  std::set<vertexDescriptor>&closed, vertexDescriptor goal=TransitionSystem::null_vertex());
-
-    // struct CostMap{
-    //     std::map<vertexDescriptor, float> map;
-
-    //     void init(TransitionSystem & g){
-    //         auto vs=boost::vertices(g);
-    //         for (auto vi=vs.first; vi!=vs.first; vi++){
-    //             if (g[*vi].visited()){
-    //                 map.emplace(std::make_pair(*vi,g[*vi].phi));
-    //             }
-    //         }
-    //     }
-    // }costMap;
     
 public:
 

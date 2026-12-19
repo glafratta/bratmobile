@@ -71,6 +71,14 @@ bool Configurator::Spawner(){
 	return 1;
 }
 
+int Configurator::getIteration(){
+	return iteration;
+}
+
+void Configurator::addIteration(int i=1){
+	iteration+=i;
+}
+
 Robot Configurator::makeRobot(b2World& world, const Task & task){
 	Robot robot(&world);
 	robot.body()->SetTransform(task.start.p, task.start.q.GetAngle());
@@ -220,8 +228,6 @@ void Configurator::change_task(){
 		throw std::invalid_argument("no controller, please add!");
 	}
 	currentTask=task_controller->next_task(currentTask, controlGoal, transitionSystem, current_vertices, m_plan);
-	//transitionSystem[movingEdge].step=currentTask.getMotorStep();
-	std::cout<<"new task step= "<<currentTask.getMotorStep()<<std::endl;
 	tracker->on_new_task(currentTask, controlGoal);
 	if (control){
 		control->reset();
@@ -310,6 +316,44 @@ void Configurator::adjust_simulated_task(const vertexDescriptor &v, Task & t){
 	}
 }
 
+void Configurator::register_controller(Controller * controller){
+	task_controller=controller;
+}
+
+Controller* Configurator::get_controller(){
+	return task_controller;
+}
+
+void Configurator::register_tracker(Tracker * _tracker){
+	if (!_tracker){return;}
+	tracker=_tracker;
+	tracker->init(controlGoal);
+}
+
+Tracker * Configurator::get_tracker()const {
+	return tracker;
+}
+
+MotorInterface * Configurator::get_motor_interface(){
+	return control;
+}
+
+void Configurator::register_planner(Planner * _p){
+	planner=_p;
+}
+
+void Configurator::setSimulationStep(float f){
+	simulationStep=f;
+}
+
+void Configurator::register_logger(Logger * l){
+	logger=l;
+}
+
+void Configurator::register_goalChanger(GoalChanger * gc){
+	goal_changer=gc;
+}
+
 std::pair <bool, Direction> Configurator::getOppositeDirection(Direction d){
 	std::pair <bool, Direction> result(false, DEFAULT);
 		switch (d){
@@ -331,7 +375,7 @@ void ReactiveConfigurator::explore_plan(b2World &world){
 	Task t(currentTask.get_disturbance(), currentTask.get_direction(), b2Transform_zero, true);
 	worldBuilder->buildWorld(world, b2Transform_zero, currentTask.get_direction()); //was g[v].endPose
 	adjust_simulated_task(currentVertex, t);
-	simResult result = simulate(t, world); //transitionSystem[currentVertex],transitionSystem[currentVertex],
+	simResult result = simulate(t, world);
 	printf("crashed=%i, step=%i\n", result.resultCode==simResult::crashed, result.step);
 	gt::fill(result, &transitionSystem[currentVertex], &transitionSystem[currentEdge]);
 	currentTask.set_change(transitionSystem[currentVertex].outcome!=simResult::successful);
@@ -349,4 +393,23 @@ float ReactiveConfigurator::remainingSimulationTime(const Task *const t){
     return Configurator::remainingSimulationTime();
 }
 
+void Configurator::register_worldBuilder(WorldBuilder * wb){
+	if (worldBuilder){
+		delete worldBuilder;
+	}
+	worldBuilder=wb;
+}
 
+b2Transform Configurator::get_start(const Task *const t){
+	if (!t){
+		throw std::invalid_argument("null pointer to task");
+	}
+	return t->start;	
+}
+
+Direction Configurator::get_direction(const Task *const t){
+	if (!t){
+		throw std::invalid_argument("null pointer to task");
+	}
+	return t->direction;	
+}

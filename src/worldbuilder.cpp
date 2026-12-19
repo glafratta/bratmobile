@@ -209,8 +209,6 @@ std::pair <CoordinateContainer, bool> WorldBuilder::salientPoints(b2Transform st
 
 std::vector <BodyFeatures> WorldBuilder::getFeatures(const CoordinateContainer & current, b2Transform start, CLUSTERING clustering){
     std::vector <BodyFeatures> features;
-   // std::pair<Pointf, Pointf> bt = bounds(d, start, boxLength, halfWindowWidth);
-    //std::pair <CoordinateContainer, bool> salient = salientPoints(start,current, bt);
     if (current.empty()){
         return features;
     }
@@ -242,7 +240,6 @@ std::vector <BodyFeatures> WorldBuilder::getFeatures(const CoordinateContainer &
         float maxx= maxx_it.base()->x; //furthest D vertex from robot
         boxLength=ROBOT_HALFLENGTH*2-ROBOT_BOX_OFFSET_X+maxx;
     }
-   // std::vector <BodyFeatures> features =getFeatures(current, start, d, boxLength, halfWindowWidth, clustering);
     b2PolygonShape filter_box=object_filtering_box(halfWindowWidth, boxLength,start, d);
     for (BodyFeatures f: world_objects){
         b2PolygonShape feature_shape;
