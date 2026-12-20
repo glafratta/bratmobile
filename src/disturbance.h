@@ -96,9 +96,7 @@ struct Disturbance{
     Disturbance(){};
     Disturbance(AffordanceIndex i);
     
-    Disturbance(AffordanceIndex i, b2Vec2 p);
-
-    Disturbance(AffordanceIndex i, b2Vec2 p, float a);
+    Disturbance(AffordanceIndex i, b2Vec2 p, float a=0);
 
     Disturbance(BodyFeatures _bf);
 
@@ -108,9 +106,9 @@ struct Disturbance{
 
     float getAngle(b2Body* b);
 
-    void setPosition(b2Vec2 pos);
+    // void setPosition(b2Vec2 pos);
     
-    void setPosition(float x, float y);
+    // void setPosition(float x, float y);
 
     b2Vec2 getPosition()const;
 
@@ -131,7 +129,6 @@ struct Disturbance{
     void setAsBox(float w, float l);
 
     BodyFeatures bodyFeatures()const;
-
 
     float halfLength();
 

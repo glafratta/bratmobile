@@ -167,13 +167,13 @@ float Disturbance::getAngle(b2Body* b){
     return getAngle(b->GetTransform());
 }
 
-void Disturbance::setPosition(b2Vec2 pos){
-    bf.pose.p.Set(pos.x, pos.y);
-}
+// void Disturbance::setPosition(b2Vec2 pos){
+//     bf.pose.p.Set(pos.x, pos.y);
+// }
 
-void Disturbance::setPosition(float x, float y){
-    bf.pose.p.Set(x, y);
-}
+// void Disturbance::setPosition(float x, float y){
+//     bf.pose.p.Set(x, y);
+// }
 
 AffordanceIndex Disturbance::getAffIndex()const{
     return affordanceIndex;

@@ -275,8 +275,8 @@ b2Vec2 averagePoint(const CoordinateContainer & c, Disturbance & d, float rad = 
     }
     centroid.x/=c.size();
     centroid.y/=c.size();
-    result = d.getPosition()- centroid;
-    d.setPosition(centroid);
+    result = d.bf.pose.p- centroid;
+    d.bf.pose.p(centroid);
     return result;
 }
 
