@@ -182,7 +182,7 @@ static b2PolygonShape sensor_box(const std::vector <Pt> &all_points_pt, b2Transf
 	b2PolygonShape shape;
 	b2Vec2 centroid(2.0, 2.0), center=centroid, center_local=b2Vec2_zero;
 	float halfHeight=0, halfWidth=0;
-	if (dist.isValid()){
+	if (dist.valid){
 	std::vector <b2Vec2>  d_vertices=dist.vertices(); 
 	std::vector <cv::Point2f> all_points=cast_Point2f(all_points_pt);
 	for (b2Vec2 p: d_vertices){

@@ -1,21 +1,21 @@
 #include "graphTools.h"
 
 b2Transform State::start_from_Di()const{
-	if (Di.getAffIndex()==NONE){
+	if (Di.affordance==NONE){
 		return b2Transform_inf;
 	}
 	return b2MulT(start, Di.pose());
 }
 
 b2Transform State::start_from_Dn()const{
-	if (Dn.getAffIndex()==NONE){
+	if (Dn.affordance==NONE){
 		return b2Transform_inf;
 	}
 	return b2MulT(start, Dn.pose());
 }
 
 b2Transform State::end_from_Dn()const{
-	if (Dn.getAffIndex()==NONE){
+	if (Dn.affordance==NONE){
 		return b2Transform_inf;
 	}
 	return b2MulT(endPose, Dn.pose());
@@ -23,7 +23,7 @@ b2Transform State::end_from_Dn()const{
 }
 
 b2Transform State::end_from_Di()const{
-	if (Di.getAffIndex()==NONE){
+	if (Di.affordance==NONE){
 		return b2Transform_inf;
 	}
 	return b2MulT(endPose, Di.pose());
@@ -75,13 +75,13 @@ void StateDifference::init(const State& s1, const State& s2){ //observed, desire
 	pose.p.x= s1.endPose.p.x-s2.endPose.p.x; //endpose x
 	pose.p.y=s1.endPose.p.y-s2.endPose.p.y; //endpose y
 	pose.q.Set(angle_subtract(s1.endPose.q.GetAngle(), s2.endPose.q.GetAngle()));
-	if (s1.Dn.getAffIndex()!= s2.Dn.getAffIndex()){
+	if (s1.Dn.affordance!= s2.Dn.affordance){
 		fill_invalid_bodyfeatures(Dn);
 	}
 	else{
 		fill_valid_bodyfeatures(Dn, s1, s2, DN);
 	}
-	if (s1.Di.getAffIndex()!=s2.Di.getAffIndex()){
+	if (s1.Di.affordance!=s2.Di.affordance){
 		fill_invalid_bodyfeatures(Di);
 	}
 	else{
@@ -101,22 +101,22 @@ void StateDifference::fill_invalid_bodyfeatures(BodyFeatures & bf){
 void StateDifference::fill_valid_bodyfeatures(BodyFeatures & bf, const State& s1, const State& s2, WHAT_D_FLAG flag){
 	b2Transform p1=b2Transform_zero, p2=b2Transform_zero;
 	if (flag==DI){
-		if (s1.Di.getAffIndex()==NONE && s2.Di.getAffIndex()==NONE){
+		if (s1.Di.affordance==NONE && s2.Di.affordance==NONE){
 			return;
 		}
 		p1=s1.start_from_Di();
 		p2=s2.start_from_Di();
-		bf.halfWidth=(s1.Di.bodyFeatures().halfWidth-s2.Di.bodyFeatures().halfWidth);
-		bf.halfLength=(s1.Di.bodyFeatures().halfLength-s2.Di.bodyFeatures().halfLength);
+		bf.halfWidth=(s1.Di.bf.halfWidth-s2.Di.bf.halfWidth);
+		bf.halfLength=(s1.Di.bf.halfLength-s2.Di.bf.halfLength);
 	}
 	else if (flag==DN){
-		if (s1.Dn.getAffIndex()==NONE && s2.Dn.getAffIndex()==NONE){
+		if (s1.Dn.affordance==NONE && s2.Dn.affordance==NONE){
 			return;
 		}
 		p1=s1.end_from_Dn();
 		p2=s2.end_from_Dn();
-		bf.halfWidth=(s1.Dn.bodyFeatures().halfWidth-s2.Dn.bodyFeatures().halfWidth);
-		bf.halfLength=(s1.Dn.bodyFeatures().halfLength-s2.Dn.bodyFeatures().halfLength);
+		bf.halfWidth=(s1.Dn.bf.halfWidth-s2.Dn.bf.halfWidth);
+		bf.halfLength=(s1.Dn.bf.halfLength-s2.Dn.bf.halfLength);
 
 	}
 	bf.pose.p.x= p1.p.x - p2.p.x; //disturbance x

@@ -39,7 +39,7 @@ bool AttentiveConfigurator::recycle_plan(vertexDescriptor v, vertexDescriptor &v
 
 VertexMatch AttentiveConfigurator::findMatch(State s, Direction dir, StateMatcher::MATCH_TYPE match_type, StateDifference * _sd, vertexDescriptor src){
 	bool currentTaskOK=s.start==b2Transform_zero && s.direction==currentTask.get_direction() && 
-						!hasPlanFinished()&& s.Dn.getAffIndex()==transitionSystem[currentVertex].Dn.getAffIndex(); //this state represent current task
+						!hasPlanFinished()&& s.Dn.affordance==transitionSystem[currentVertex].Dn.affordance; //this state represent current task
 	if (currentTaskOK){ //if the state to be matched is the current one, return it
 		return VertexMatch(StateMatcher::_TRUE, currentVertex);
 	}
@@ -63,7 +63,7 @@ std::pair<bool, vertexDescriptor> AttentiveConfigurator::isPlannedTaskOK(vertexD
 			else{
 				v1=src;
 			}
-			if (s.direction== transitionSystem[v1].direction && s.Dn.getAffIndex()==transitionSystem[v1].Dn.getAffIndex() ){
+			if (s.direction== transitionSystem[v1].direction && s.Dn.affordance==transitionSystem[v1].Dn.affordance ){
 				result.first=true;
 				result.second= v1;
 			}

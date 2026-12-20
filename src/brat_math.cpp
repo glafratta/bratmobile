@@ -29,7 +29,7 @@ void math::MulT(const b2Transform& deltaPose, TransitionSystem& g){
 }
 
 void math::MulT(const b2Transform& deltaPose, Disturbance& d){
-	if (d.getAffIndex()!=NONE){
+	if (d.affordance!=NONE){
 		math::MulT(deltaPose, d.bf.pose);
 	}
 }
@@ -64,7 +64,7 @@ void math::InvMul(const b2Transform& deltaPose, TransitionSystem& g){
 }
 
 void math::InvMul(const b2Transform& deltaPose, Disturbance& d){
-	if (d.getAffIndex()!=NONE){
+	if (d.affordance!=NONE){
 		math::InvMul(deltaPose, d.bf.pose);
 	}
 }

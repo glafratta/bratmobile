@@ -150,7 +150,7 @@ TEST_F(ConfiguratorTestGetObstacle, CrashToGoal){
     BodyFeatures bf=bodyFeatures(.55, 0, 0, 0.02, 0.05);
     transitionSystem[currentVertex].Di=Disturbance(PURSUE, b2Vec2(1.0, 0)); //current task was avoiding
     transitionSystem[currentVertex].Dn=Disturbance(bf); //current task was avoiding
-    transitionSystem[currentVertex].Dn.validate();
+    transitionSystem[currentVertex].Dn.valid=true;
     Disturbance solution=transitionSystem[currentVertex].Dn;
     transitionSystem[currentVertex].direction=DEFAULT;
     transitionSystem[currentVertex].endPose.p.x=0.4;
@@ -165,13 +165,13 @@ TEST_F(ConfiguratorTestGetObstacle, CrashToGoal){
 
 TEST_F(ConfiguratorTestGetObstacle, AvoidNoGoal){
     init(Task());
-    EXPECT_FALSE(controlGoal.get_disturbance().isValid());
-    EXPECT_EQ(controlGoal.get_disturbance().getAffIndex(), NONE);
+    EXPECT_FALSE(controlGoal.get_disturbance().valid);
+    EXPECT_EQ(controlGoal.get_disturbance().affordance, NONE);
     b2World world(GRAVITY);
     BodyFeatures bf=bodyFeatures(.55, 0, 0, 0.02, 0.05);
     bf.attention=1;
     transitionSystem[MOVING_VERTEX].Di=Disturbance(bf); //current task was avoiding
-    transitionSystem[MOVING_VERTEX].Di.validate();
+    transitionSystem[MOVING_VERTEX].Di.valid=true;
     Disturbance solution=transitionSystem[MOVING_VERTEX].Di;
     transitionSystem[MOVING_VERTEX].direction=STOP;
     vertex_options_push_back(MOVING_VERTEX, LEFT);
@@ -192,7 +192,7 @@ TEST_F(ConfiguratorTest, GetDisturbance180Turn){
     boost::add_edge(currentVertex, v1, transitionSystem);
     vertex_set_direction(v1, LEFT);
     transitionSystem[v1].Di=Disturbance(bf); //current task was avoiding
-    transitionSystem[v1].Di.validate();
+    transitionSystem[v1].Di.valid=true;
     vertex_options_push_back(v1, LEFT);
     Disturbance Di= getDisturbance(transitionSystem, v1, world, LEFT, transitionSystem[v1].endPose);
     EXPECT_EQ(Di.bf.pose.p.x, bf.pose.p.x);
@@ -248,7 +248,7 @@ TEST_P(ConfiguratorTestTransitionMatrix, naive){
     Disturbance target;
     if (std::get<0>(GetParam())!=b2Transform_inf){
         target=Disturbance(PURSUE, std::get<0>(GetParam()).p, std::get<0>(GetParam()).q.GetAngle());
-        target.validate();
+        target.valid=true;
         Task goal(target, DEFAULT);
         init(goal);
     }
@@ -456,7 +456,7 @@ TEST_P(ConfiguratorTest32DT, splitTask){
     for (vertexDescriptor v:split){
         float step_size=(transitionSystem[v].endPose.p-transitionSystem[v].start.p).Length();
         //EXPECT_GE(step_size, simulationStep+0.00001);
-        EXPECT_FALSE(transitionSystem[v].Di.isValid());
+        EXPECT_FALSE(transitionSystem[v].Di.valid);
         if(ct<(split.size())){
             EXPECT_EQ(transitionSystem[v].outcome, simResult::safeForNow);
         }
@@ -654,7 +654,7 @@ TEST_P(ConfiguratorTakeBool, EvaluationFunctionSame){
         }
         else{
             transitionSystem[currentVertex].outcome=simResult::crashed;
-            transitionSystem[currentVertex].Dn.isValid();
+            transitionSystem[currentVertex].Dn.valid;
             transitionSystem[currentVertex].Dn.setPose(b2Transform(b2Vec2(0.5, 0), b2Rot(0)));
         }
         EndedResult er= estimateCost(transitionSystem[currentVertex], b2Transform_zero, d, controlGoal);
@@ -680,7 +680,7 @@ TEST_P(ConfiguratorTakeBool, EvaluationFunctionTurn){
         }
         else{
             transitionSystem[currentVertex].outcome=simResult::crashed;
-            transitionSystem[currentVertex].Dn.isValid();
+            transitionSystem[currentVertex].Dn.valid;
             transitionSystem[currentVertex].Dn.setPose(b2Transform(b2Vec2(0.5, 0), b2Rot(0)));
         }
         EndedResult er= estimateCost(transitionSystem[currentVertex], b2Transform_zero, d, controlGoal);
@@ -963,7 +963,7 @@ TEST_P(LogicalCheckPlanTest, IsPlannedTaskOK){
     m_plan={2, 3, 6};
     vertexDescriptor src=std::get<0>(GetParam());
     State s;
-    s.Dn.set_affordance(std::get<1>(GetParam()));
+    s.Dn.affordance = std::get<1>(GetParam());
     s.direction=std::get<2>(GetParam());
     if (std::get<3>(GetParam())){
         EXPECT_TRUE(isPlannedTaskOK(src,s).first);
@@ -973,15 +973,15 @@ TEST_P(LogicalCheckPlanTest, IsPlannedTaskOK){
     }
 }
 
-INSTANTIATE_TEST_CASE_P(PlannedTasks, LogicalCheckPlanTest, ::testing::Values(std::tuple<vertexDescriptor, AffordanceIndex, Direction, bool>(3, 0, DEFAULT, true), 
-                                                                            std::tuple<vertexDescriptor, AffordanceIndex, Direction,bool>(6, 0, DEFAULT,true)));
+INSTANTIATE_TEST_CASE_P(PlannedTasks, LogicalCheckPlanTest, ::testing::Values(std::tuple<vertexDescriptor, Affordance, Direction, bool>(3, 0, DEFAULT, true), 
+                                                                            std::tuple<vertexDescriptor, Affordance, Direction,bool>(6, 0, DEFAULT,true)));
 
-INSTANTIATE_TEST_CASE_P(PlannedTasksNotOk, LogicalCheckPlanTest, ::testing::Values(std::tuple<vertexDescriptor, AffordanceIndex, Direction, bool>(3, 1, DEFAULT, false), 
-                                                                            std::tuple<vertexDescriptor, AffordanceIndex, Direction,bool>(6, 1, DEFAULT,false)));
+INSTANTIATE_TEST_CASE_P(PlannedTasksNotOk, LogicalCheckPlanTest, ::testing::Values(std::tuple<vertexDescriptor, Affordance, Direction, bool>(3, 1, DEFAULT, false), 
+                                                                            std::tuple<vertexDescriptor, Affordance, Direction,bool>(6, 1, DEFAULT,false)));
 
 
-INSTANTIATE_TEST_CASE_P(UnplannedTasks, LogicalCheckPlanTest, ::testing::Values(std::tuple<vertexDescriptor, AffordanceIndex, Direction,bool>(2, 0, LEFT,false), 
-                                                                            std::tuple<vertexDescriptor, AffordanceIndex,Direction, bool>(5, 0, DEFAULT,false)));
+INSTANTIATE_TEST_CASE_P(UnplannedTasks, LogicalCheckPlanTest, ::testing::Values(std::tuple<vertexDescriptor, Affordance, Direction,bool>(2, 0, LEFT,false), 
+                                                                            std::tuple<vertexDescriptor, Affordance,Direction, bool>(5, 0, DEFAULT,false)));
 
 
 // TEST_P(ReactiveConfTest, AdjustSimulatedTask){

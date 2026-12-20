@@ -174,9 +174,9 @@ TEST_P(TaskTestTermination, TerminateEarly){
     WorldBuilder wb;
     BodyFeatures bf(bfPose);
     disturbance=Disturbance(bf);
-    affordance=disturbance.getAffIndex();
-    EXPECT_EQ(disturbance.getAffIndex(), AVOID);
-    disturbance.validate();
+    affordance=disturbance.affordance;
+    EXPECT_EQ(disturbance.affordance, AVOID);
+    disturbance.valid=true;
     bf.attention=true;
     wb.set_world_objects({bf});
     wb.buildWorld(world, start, direction);

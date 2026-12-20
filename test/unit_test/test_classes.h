@@ -364,7 +364,7 @@ class DebugB2B: public virtual DebugConfigurator, public virtual B2BConfigurator
 
 };
 
-class LogicalCheckPlanTest:public DebugConfigurator, public testing::TestWithParam<std::tuple<vertexDescriptor, AffordanceIndex,Direction, bool>>{};
+class LogicalCheckPlanTest:public DebugConfigurator, public testing::TestWithParam<std::tuple<vertexDescriptor, Affordance,Direction, bool>>{};
 
 class DebugB2BTest: public virtual DebugB2B, public testing::Test{
 };
@@ -1018,7 +1018,7 @@ Pointf HighLevelInterruptBase::generateInterruptingPoint(int taskOrder){
     b2Vec2 pt0(-(cornerFromCentroid.Length()-0.01), 0);
     b2Vec2 pt(0,0);
     if (configurator->vertex_get_direction(vertexToInterrupt)==DEFAULT){
-        if (configurator->vertex_get_Di(vertexToInterrupt).getAffIndex()==NONE && taskOrder==-1){
+        if (configurator->vertex_get_Di(vertexToInterrupt).affordance==NONE && taskOrder==-1){
             pt.x=BOX2DRANGE;
         }
         else{
@@ -1148,7 +1148,7 @@ edgeDescriptor DebugConfigurator::make_v1_crashed( vertexDescriptor v0, b2Transf
     transitionSystem[v1].start=start; //start
     transitionSystem[v1].endPose=end;//pose
     transitionSystem[v1].Dn=Disturbance(AVOID, Dn.p,Dn.q.GetAngle());
-    transitionSystem[v1].Dn.validate();
+    transitionSystem[v1].Dn.valid=true;
     transitionSystem[e].it_observed=iteration;
     return e;
 }
@@ -1232,7 +1232,7 @@ int ConfiguratorTestTransitionMatrix::expectedOptions(Direction dir, simResult::
             }
         }
         else{
-           if (d.isValid() && d.bf.pose.p.y !=0 ){
+           if (d.valid && d.bf.pose.p.y !=0 ){
                 return 3;
             }
             else{
@@ -1356,10 +1356,10 @@ void ConfiguratorTestGetGoal::vertex_setup(vertexDescriptor v, const Disturbance
     transitionSystem[v].endPose=std::get<0>(GetParam());
     vertex_options_push_back(v, std::get<2>(GetParam()));
     transitionSystem[v].Di=Di; 
-    transitionSystem[v].Di.validate();
+    transitionSystem[v].Di.valid=true;
     transitionSystem[v].Dn=Dn; 
-    if (Dn.getAffIndex()!=NONE){
-        transitionSystem[v].Dn.validate();  
+    if (Dn.affordance!=NONE){
+        transitionSystem[v].Dn.valid=true;  
     }
 }
 

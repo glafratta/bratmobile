@@ -4,7 +4,7 @@
 
 
 class AffordanceSetter{
-    AffordanceIndex affordance=NONE;
+    Affordance affordance=NONE;
     public:
     AffordanceSetter(){
         std::cout<<"ENTER AFFORDANCE, CAPITALISED:"<<std::endl;
@@ -13,7 +13,7 @@ class AffordanceSetter{
         init(str);
     }
 
-    AffordanceSetter(AffordanceIndex a): affordance(a){}
+    AffordanceSetter(Affordance a): affordance(a){}
 
     AffordanceSetter(std::string str){
         init(str);
@@ -30,7 +30,7 @@ class AffordanceSetter{
         }    
     }
 
-    AffordanceIndex getAffIndex(){return affordance;}
+    Affordance getAffordance(){return affordance;}
 };
 
 class DirectionSetter{
@@ -92,19 +92,19 @@ class UserInputConfigurator: public virtual DebugConfigurator{
     virtual void getTaskFromInput(){
         Disturbance disturbance;
         disturbance.bf=worldBuilder->get_world_objects()[0];
-        disturbance.validate();
+        disturbance.valid=true;
         vertexDescriptor v1=boost::add_vertex(transitionSystem);
         auto e=boost::add_edge(currentVertex, v1, transitionSystem);
         transitionSystem[v1].direction=directionSetter->getDirection();
-        if(affordanceSetter->getAffIndex()==PURSUE && transitionSystem[v1].direction==DEFAULT){
+        if(affordanceSetter->getAffordance()==PURSUE && transitionSystem[v1].direction==DEFAULT){
             //set distance for how close to come to an obstacle
-            disturbance.set_affordance(AVOID);
+            disturbance.affordance=AVOID;
             transitionSystem[v1].Dn=disturbance;
             transitionSystem[v1].Di=controlGoal.get_disturbance();
             transitionSystem[v1].endPose.p.x=disturbance.pose().p.x-0.07;
         }
         else{
-            disturbance.set_affordance(affordanceSetter->getAffIndex());
+            disturbance.affordance = affordanceSetter->getAffordance();
             transitionSystem[v1].Di=disturbance;
             if (transitionSystem[v1].direction==DEFAULT){
                 assignNewGoal(disturbance);
@@ -114,7 +114,7 @@ class UserInputConfigurator: public virtual DebugConfigurator{
                 simResult sr=simulate(task, world);
                 std::cout<<"steps from simulation:"<<sr.step<<std::endl;
             }
-            if (affordanceSetter->getAffIndex()==PURSUE){
+            if (affordanceSetter->getAffordance()==PURSUE){
                 //set pose for turns in pursuit of a disturbance
                 if (transitionSystem[v1].direction==LEFT ){
                     transitionSystem[v1].endPose.q.Set(M_PI_2);
@@ -197,23 +197,23 @@ class UserInputDR:public UserInputConfigurator{
     UserInputDR(DirectionSetter * ds, AffordanceSetter * as): UserInputConfigurator(ds, as){}
     void getTaskFromInput(){
         Disturbance disturbance;
-        if (directionSetter->getDirection()==DEFAULT && affordanceSetter->getAffIndex()==AVOID){
+        if (directionSetter->getDirection()==DEFAULT && affordanceSetter->getAffordance()==AVOID){
             (worldBuilder->get_world_objects()[0]).attention=true;   
         }
         disturbance.bf=worldBuilder->get_world_objects()[0];
-        disturbance.set_affordance(affordanceSetter->getAffIndex());
-        disturbance.validate();
-        if (directionSetter->getDirection()==DEFAULT && affordanceSetter->getAffIndex()==AVOID){
+        disturbance.affordance = affordanceSetter->getAffordance();
+        disturbance.valid=true;
+        if (directionSetter->getDirection()==DEFAULT && affordanceSetter->getAffordance()==AVOID){
             assignNewGoal(disturbance);    
         }
         Task task(disturbance, directionSetter->getDirection(), b2Transform_zero, true);
         b2World world(GRAVITY);
         worldBuilder->buildWorld(world, b2Transform_zero, task.get_direction(), disturbance);
-        if(directionSetter->getDirection()==DEFAULT && affordanceSetter->getAffIndex()==PURSUE){
+        if(directionSetter->getDirection()==DEFAULT && affordanceSetter->getAffordance()==PURSUE){
             task.setEndCriteria(Distance(0.14));
         }
 
-        std::cout<<"goal valid "<<controlGoal.get_disturbance().getAffIndex()<<" pose x="<<controlGoal.get_disturbance().pose().p.x<<" y="<<controlGoal.get_disturbance().pose().p.y<<std::endl;
+        std::cout<<"goal valid "<<controlGoal.get_disturbance().affordance<<" pose x="<<controlGoal.get_disturbance().pose().p.x<<" y="<<controlGoal.get_disturbance().pose().p.y<<std::endl;
         simResult sr=simulate(task, world);
         std::cout<<"simulated!"<<sr.step<<" steps"<<std::endl;
         vertexDescriptor v1=boost::add_vertex(transitionSystem);

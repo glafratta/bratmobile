@@ -10,7 +10,7 @@
 #include <opencv2/video/tracking.hpp> //kalman filter
 
 
-typedef unsigned int AffordanceIndex; //was thinking of this being a character but doesn't have to be maybe enum is fine
+typedef unsigned int Affordance; //was thinking of this being a character but doesn't have to be maybe enum is fine
 
 
 
@@ -88,15 +88,15 @@ struct BodyFeatures{
 
 struct Disturbance{ 
 
-    AffordanceIndex affordanceIndex = NONE; //not using the enum because in the future we might want to add more affordances
+    Affordance affordance = NONE; //not using the enum because in the future we might want to add more affordances
     bool valid= 0;
     bool rotation_valid=0;    
     BodyFeatures bf=BodyFeatures(b2Transform(b2Vec2(10000, 10000), b2Rot(M_PI)));
 
     Disturbance(){};
-    Disturbance(AffordanceIndex i);
+    Disturbance(Affordance i);
         
-    Disturbance(AffordanceIndex i, b2Vec2 p, float a=0.0f);
+    Disturbance(Affordance i, b2Vec2 p, float a=0.0f);
 
     Disturbance(BodyFeatures _bf);
 
@@ -112,15 +112,15 @@ struct Disturbance{
 
     // b2Vec2 getPosition()const;
 
-    bool isValid()const;
+    // bool isValid()const;
 
-    AffordanceIndex getAffIndex()const;
+    // Affordance getAffIndex()const;
 
-    void set_affordance(AffordanceIndex a);
+    //void set_affordance(Affordance a);
 
-    void invalidate();
+    // void invalidate();
 
-    void validate();
+    // void validate();
 
     b2Transform pose()const;
 
@@ -128,11 +128,11 @@ struct Disturbance{
 
     void setAsBox(float w, float l);
 
-    BodyFeatures bodyFeatures()const;
+    // BodyFeatures bodyFeatures()const;
 
-    float halfLength();
+    // float halfLength();
 
-    float halfWidth();
+    // float halfWidth();
 
     std::vector <b2Vec2> vertices()const; //global vertices
 

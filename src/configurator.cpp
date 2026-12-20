@@ -100,7 +100,7 @@ simResult Configurator::simulate(Task  t, b2World & w){ //State& state, State sr
 
 float Configurator::remainingSimulationTime(const Task *const t){
 	float distance=BOX2DRANGE;
-	if (controlGoal.disturbance.isValid()){
+	if (controlGoal.disturbance.valid){
 		distance= controlGoal.disturbance.bf.pose.p.Length();
 	}
 	return distance/controlGoal.action.getLinearSpeed();
@@ -201,7 +201,7 @@ void Configurator::estimate_current_vertex(){
 	float sum=10000;
 	StateMatcher matcher;
 	for (vertexDescriptor & v:current_vertices){
-		if ((transitionSystem[task_start].Dn.getAffIndex()==AVOID && currentTask.disturbance.getAffIndex()==PURSUE)){
+		if ((transitionSystem[task_start].Dn.affordance==AVOID && currentTask.disturbance.affordance==PURSUE)){
 			v_from_D=transitionSystem[v].start_from_Dn();
 		}
 		else{
@@ -261,7 +261,7 @@ void Configurator::update_graph(TransitionSystem&g, const TrackingResult & tr){
 
 
 void Configurator::adjust_goal_expectation(){
-	if (controlGoal.getAffIndex()==PURSUE && !m_plan.empty()&&task_controller->get_disturbance().getAffIndex()!=NONE){
+	if (controlGoal.getAffordance()==PURSUE && !m_plan.empty()&&task_controller->get_disturbance().affordance!=NONE){
 		b2Transform from_Di=b2Transform_zero;
 		from_Di=currentTask.from_Di();
 		b2Transform goal_robotPOV= b2Mul(from_Di,task_controller->disturbance_to_goal()); //position of goal from the robot based on where it should be from Di

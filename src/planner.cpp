@@ -230,7 +230,7 @@ std::vector <vertexDescriptor> HorizonStarPlanner::plan( TransitionSystem g, ver
 			goal=path_end;
 		}
 	}while(!priorityQueue.empty() && (path_end!=goal && !(_finished)));
-	if (_finished || info.overarchingGoal().getAffIndex()==NONE){
+	if (_finished || info.overarchingGoal().getAffordance()==NONE){
 		return best_path(paths, goal, info.currentVertex(), info.currentTask().get_change(), g);
 	}
 	if (!_finished){

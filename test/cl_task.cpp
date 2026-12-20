@@ -6,9 +6,9 @@
 
 class AffordanceSetter{
 	public:
-	AffordanceIndex affordance=NONE;
+	Affordance affordance=NONE;
 	AffordanceSetter()=default;
-	AffordanceSetter(AffordanceIndex i):affordance(i){}
+	AffordanceSetter(Affordance i):affordance(i){}
 
 }as;
 
@@ -43,7 +43,7 @@ void Configurator::explore_plan(b2World &world){
        t.H(t.disturbance, t.direction, true);
        simResult result = simulate(t, world); //transitionSystem[currentVertex],transitionSystem[currentVertex],
        gt::fill(result, transitionSystem[currentVertex].ID, &transitionSystem[currentEdge]);
-       transitionSystem[currentVertex].Dn.set_affordance(as.affordance);
+       transitionSystem[currentVertex].Dn.affordance = as.affordances;
        currentTask.change = transitionSystem[currentVertex].outcome!=simResult::successful;
        if (currentTask.change){
                printf("crashed\n");
@@ -76,7 +76,7 @@ int main(int argc, char** argv) {
 	}
 	configurator.setSimulationStep(.5);
 	//printf("current vertices size=%i\n", configurator.current_vertices.size());
-	as=AffordanceSetter(AffordanceIndex(atoi(argv[1])));
+	as=AffordanceSetter(Affordance(atoi(argv[1])));
 	if (argc>3){
 		ts =TaskSetter(Direction(atoi(argv[3])));
 	}

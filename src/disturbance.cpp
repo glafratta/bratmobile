@@ -46,7 +46,7 @@ std::vector <cv::Point2f> BodyFeatures::vertices_cv()const{
 
 std::vector <b2Vec2> Disturbance::vertices()const{
     std::vector <b2Vec2> result;
-    if (getAffIndex()==NONE){
+    if (affordance==NONE){
         return result;
     }
     result= bf.vertices();
@@ -107,7 +107,7 @@ bool Disturbance::operator==(const Disturbance & d)const{
     bool _position=std::round(bf.pose.p.x*100)/100==std::round(d.bf.pose.p.x*100)/100 && std::round(bf.pose.p.y*100)/100==std::round(d.bf.pose.p.y*100)/100;
     bool _pose=_position && (bf.pose.q.GetAngle()==d.bf.pose.q.GetAngle());
     bool dim=(bf.halfLength==d.bf.halfLength) && (bf.halfWidth==d.bf.halfWidth);
-    bool aff=affordanceIndex==d.affordanceIndex;
+    bool aff=affordance==d.affordance;
     return _pose && dim && aff;
 }
 
@@ -119,18 +119,18 @@ std::vector <b2Vec2> GetLocalPoints( std::vector <b2Vec2> pts, const b2Body * bo
 	return result;
 }
 
-Disturbance::Disturbance(AffordanceIndex i){
-    affordanceIndex = i;
+Disturbance::Disturbance(Affordance i){
+    affordance = i;
 }
 
-Disturbance::Disturbance(AffordanceIndex i, b2Vec2 p, float a){
-    affordanceIndex = i;
+Disturbance::Disturbance(Affordance i, b2Vec2 p, float a){
+    affordance = i;
     bf.pose.Set(p, a);
     valid =1;
 }    
 
 Disturbance::Disturbance(BodyFeatures _bf): bf(_bf){
-    affordanceIndex=AVOID;
+    affordance=AVOID;
 } 
 
 Disturbance::Disturbance(b2Body* b){
@@ -151,16 +151,16 @@ Disturbance::Disturbance(b2Body* b){
         bf.halfWidth=(fabs(maxx-minx))/2;
     }
     bf.attention=true;
-    affordanceIndex=1;
+    affordance=1;
 }
 
 // b2Vec2 Disturbance::getPosition()const{
 //     return bf.pose.p;
 // }
 
-bool Disturbance::isValid()const{
-    return valid;
-}
+// bool Disturbance::isValid()const{
+//     return valid;
+// }
 
 float Disturbance::getAngle(b2Body* b){
     return getAngle(b->GetTransform());
@@ -174,21 +174,21 @@ float Disturbance::getAngle(b2Body* b){
 //     bf.pose.p.Set(x, y);
 // }
 
-AffordanceIndex Disturbance::getAffIndex()const{
-    return affordanceIndex;
-}
+// Affordance Disturbance::getAffIndex()const{
+//     return affordance;
+// }
 
-void Disturbance::set_affordance(AffordanceIndex a){
-    affordanceIndex=a;
-}
+// void Disturbance::set_affordance(Affordance a){
+//     affordance=a;
+// }
 
-void Disturbance::invalidate(){
-    valid =0;
-}
+// void Disturbance::invalidate(){
+//     valid =0;
+// }
 
-void Disturbance::validate(){
-    valid=1;
-}
+// void Disturbance::validate(){
+//     valid=1;
+// }
 
 b2Transform Disturbance::pose()const{
     return bf.pose;
@@ -203,14 +203,7 @@ void Disturbance::setAsBox(float w, float l){
     bf.halfWidth=w;
 }
 
-BodyFeatures Disturbance::bodyFeatures()const{
-    return bf;
-}
+// BodyFeatures Disturbance::bodyFeatures()const{
+//     return bf;
+// }
 
-float Disturbance::halfLength(){
-    return bf.halfLength;
-}
-
-float Disturbance::halfWidth(){
-    return bf.halfWidth;
-}

@@ -98,7 +98,7 @@ TEST(ClearVoyance, Query){
     d.setPose(t);
     cv.add(0, d);
     EXPECT_EQ(cv.query(0).pose(), t);     
-    EXPECT_EQ(cv.query(1).getAffIndex(), NONE); //not found
+    EXPECT_EQ(cv.query(1).affordance, NONE); //not found
 }
 
 TEST(ClearVoyance, Pop){
@@ -132,7 +132,7 @@ TEST_F(DebugB2BTest, Add180TurnToClearvoyance){
     setAllVisited();
     addOptionsInHindsight(MOVING_VERTEX, v0,v1);
     EXPECT_EQ(transitionSystem[v0].options.size(), 0);
-    EXPECT_TRUE(clearvoyance.query(v0).isValid());
+    EXPECT_TRUE(clearvoyance.query(v0).valid);
 }
 
 class DebugB2BTestSplit : public DebugB2BTest, public ::testing::WithParamInterface<std::tuple<bool, Direction>> {
@@ -224,7 +224,7 @@ TEST_F(B2BTestGetObstacle, CrashToGoal){
     BodyFeatures bf=bodyFeatures(.55, 0, 0, 0.02, 0.05);
     transitionSystem[currentVertex].Di=Disturbance(PURSUE, b2Vec2(1.0, 0)); //current task was avoiding
     transitionSystem[currentVertex].Dn=Disturbance(bf); //current task was avoiding
-    transitionSystem[currentVertex].Dn.validate();
+    transitionSystem[currentVertex].Dn.valid=true;
     Disturbance solution=transitionSystem[currentVertex].Dn;
     transitionSystem[currentVertex].direction=DEFAULT;
     transitionSystem[currentVertex].endPose.p.x=0.4;
@@ -239,13 +239,13 @@ TEST_F(B2BTestGetObstacle, CrashToGoal){
 
 TEST_F(B2BTestGetObstacle, AvoidNoGoal){
     init(Task());
-    EXPECT_FALSE(controlGoal.get_disturbance().isValid()); //test case health check
-    EXPECT_EQ(controlGoal.get_disturbance().getAffIndex(), NONE);
+    EXPECT_FALSE(controlGoal.get_disturbance().valid); //test case health check
+    EXPECT_EQ(controlGoal.get_disturbance().affordance, NONE);
     b2World world(b2Vec2(0,0));
     BodyFeatures bf=bodyFeatures(.55, 0, 0, 0.02, 0.05);
     bf.attention=1;
     transitionSystem[MOVING_VERTEX].Di=Disturbance(bf); //current task was avoiding
-    transitionSystem[MOVING_VERTEX].Di.validate();
+    transitionSystem[MOVING_VERTEX].Di.valid=true;
     Disturbance solution=transitionSystem[MOVING_VERTEX].Di;
     transitionSystem[MOVING_VERTEX].direction=STOP;
     vertex_options_push_back(MOVING_VERTEX, LEFT);
@@ -260,20 +260,20 @@ TEST_F(B2BTestGetObstacle, AvoidNoGoal){
 TEST_F(DebugB2BTest, ClearVoyance){
     //GTEST_SKIP();
     init(Task());
-    EXPECT_FALSE(controlGoal.get_disturbance().isValid()); //test case health check
-    EXPECT_EQ(controlGoal.get_disturbance().getAffIndex(), NONE);
+    EXPECT_FALSE(controlGoal.get_disturbance().valid); //test case health check
+    EXPECT_EQ(controlGoal.get_disturbance().affordance, NONE);
     b2World world(b2Vec2(0,0));
     BodyFeatures bf=bodyFeatures(.55, 0, 0, 0.02, 0.05), bf2=bodyFeatures(0, .55, 0, 0.02, 0.05), bf3=bodyFeatures(0, -0.55, 0, 0.02, 0.05);
     //bf.attention=1;
     make_module(MOVING_VERTEX);
     transitionSystem[MOVING_VERTEX].Di=Disturbance(bf); //current task was avoiding
-    transitionSystem[MOVING_VERTEX].Di.validate();
+    transitionSystem[MOVING_VERTEX].Di.valid=true;
     transitionSystem[3].Dn=Disturbance(bf2); //obstacle on the left
     transitionSystem[3].outcome=simResult::crashed; //obstacle on the left
     transitionSystem[5].outcome=simResult::crashed; //obstacle on the left
     transitionSystem[5].Dn=Disturbance(bf3); //obstacle on the right
-    transitionSystem[3].Dn.validate();
-    transitionSystem[5].Dn.validate();
+    transitionSystem[3].Dn.valid=true;
+    transitionSystem[5].Dn.valid=true;
     setAllVisited();
     clearvoyance.add(MOVING_VERTEX, transitionSystem[3].Dn);
     clearvoyance.add(MOVING_VERTEX, transitionSystem[5].Dn);
@@ -433,17 +433,17 @@ INSTANTIATE_TEST_CASE_P(Target68, HighLevelTestB2B, ::testing::Combine( ::testin
 TEST_P(DebugB2BTestVertex, ClearVoyanceTurn){ //test clearvoyance when turning on the spot
     //GTEST_SKIP();
     init(Task());
-    EXPECT_FALSE(controlGoal.get_disturbance().isValid()); //test case health check
-    EXPECT_EQ(controlGoal.get_disturbance().getAffIndex(), NONE);
+    EXPECT_FALSE(controlGoal.get_disturbance().valid); //test case health check
+    EXPECT_EQ(controlGoal.get_disturbance().affordance, NONE);
     b2World world(b2Vec2(0,0));
     BodyFeatures bf=bodyFeatures(.55, 0, 0, 0.02, 0.05), bf2=bodyFeatures(0, .55, 0, 0.02, 0.05), bf3=bodyFeatures(0, -0.55, 0, 0.02, 0.05);
     //bf.attention=1;
     make_module(MOVING_VERTEX); //no dummy
     vertexDescriptor v0=GetParam(), v1=v0+1;;
     transitionSystem[MOVING_VERTEX].Di=Disturbance(bf); //current task was avoiding
-    transitionSystem[MOVING_VERTEX].Di.validate();
+    transitionSystem[MOVING_VERTEX].Di.valid=true;
     transitionSystem[v1].Dn=Disturbance(bf2); //obstacle on the left
-    transitionSystem[v1].Dn.validate();
+    transitionSystem[v1].Dn.valid=true;
     transitionSystem[v1].outcome=simResult::crashed;
     setAllVisited();
     clearvoyance.add(v0, transitionSystem[v1].Dn);

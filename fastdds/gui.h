@@ -43,8 +43,8 @@ class OLTrackerGUI: public DeadReckoner, public TrackerGUI{
 
     void on_new_reading(const Task & goal, const Task &currentTask)override{
         DeadReckoner::on_new_reading(goal, currentTask);
-        ObjectPackage DiPack=makeObjectPackage(currentTask.get_disturbance().bodyFeatures().vertices());
-        ObjectPackage GoalPack=makeObjectPackage(goal.get_disturbance().bodyFeatures().vertices());
+        ObjectPackage DiPack=makeObjectPackage(currentTask.get_disturbance().bf.vertices());
+        ObjectPackage GoalPack=makeObjectPackage(goal.get_disturbance().bf.vertices());
         if(!DiPub.publish(DiPack)) {std::cout<<"did not publish Di\n";}
         if(!goalPub.publish(GoalPack)) {std::cout<<"did not publish goal\n";}
     }
@@ -92,8 +92,8 @@ class CLTrackerGUI: public ClosedLoop_Tracker, public TrackerGUI{
 
     void on_new_reading(const Task & goal, const Task &currentTask)override{
         ClosedLoop_Tracker::on_new_reading(goal, currentTask);
-        ObjectPackage DiPack=makeObjectPackage(currentTask.get_disturbance().bodyFeatures().vertices());
-        ObjectPackage GoalPack=makeObjectPackage(goal.get_disturbance().bodyFeatures().vertices());
+        ObjectPackage DiPack=makeObjectPackage(currentTask.get_disturbance().bf.vertices());
+        ObjectPackage GoalPack=makeObjectPackage(goal.get_disturbance().bf.vertices());
         ObjectPackage attentionPack=makeObjectPackage(attentionWindowVertices());
         if(!DiPub.publish(DiPack)) {std::cout<<"did not publish Di\n";}
         if(!goalPub.publish(GoalPack)) {std::cout<<"did not publish goal\n";}

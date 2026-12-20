@@ -55,7 +55,7 @@ class Task{
     EndCriteria endCriteria; //end criteria other than task encounters a disturbance
     Direction direction= DEFAULT;
     int motorStep=0;
-    AffordanceIndex affordance=NONE;
+    Affordance affordance=NONE;
 
 
 public:
@@ -195,7 +195,7 @@ Task::Action getAction()const{
     return action;
 }
 
-AffordanceIndex getAffIndex(){
+Affordance getAffordance(){
     return affordance;
 }
 
@@ -275,7 +275,7 @@ Task(Direction d){
 Task(Disturbance ob, Direction d, b2Transform _start=b2Transform(b2Vec2(0.0, 0.0), b2Rot(0.0)), bool topDown=0){
     start = _start;
     disturbance = ob;
-    affordance=disturbance.getAffIndex();
+    affordance=disturbance.affordance;
     direction = H(disturbance, d, topDown);  
     action.init(direction);
     setEndCriteria();
