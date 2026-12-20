@@ -7,7 +7,7 @@ TrackingResult Tracker::get_transform(const Task &t, const CoordinateContainer &
         result.displacement= t.getAction().getTransform(LIDAR_SAMPLING_RATE);
     }
     result.observed_disturbance=t.get_disturbance();
-    result.observed_disturbance.setPose(b2help::InvMul(result.displacement, t.get_disturbance().bf.pose));
+    result.observed_disturbance.bf.pose = b2help::InvMul(result.displacement, t.get_disturbance().bf.pose);
     return result;
 }
 

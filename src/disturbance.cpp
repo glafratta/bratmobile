@@ -194,9 +194,9 @@ float Disturbance::getAngle(b2Body* b){
 //     return bf.pose;
 // }
 
-void Disturbance::setPose(b2Transform t){
-    bf.pose=t;
-}
+// void Disturbance::setPose(b2Transform t){
+//     bf.pose=t;
+// }
 
 void Disturbance::setAsBox(float w, float l){
     bf.halfLength=l;

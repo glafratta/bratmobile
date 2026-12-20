@@ -124,7 +124,7 @@ struct Disturbance{
 
     //b2Transform pose()const;
 
-    void setPose(b2Transform t);
+    // void setPose(b2Transform t);
 
     void setAsBox(float w, float l);
 

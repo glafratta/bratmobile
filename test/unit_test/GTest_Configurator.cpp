@@ -655,7 +655,7 @@ TEST_P(ConfiguratorTakeBool, EvaluationFunctionSame){
         else{
             transitionSystem[currentVertex].outcome=simResult::crashed;
             transitionSystem[currentVertex].Dn.valid;
-            transitionSystem[currentVertex].Dn.setPose(b2Transform(b2Vec2(0.5, 0), b2Rot(0)));
+            transitionSystem[currentVertex].Dn.bf.pose = b2Transform(b2Vec2(0.5, 0), b2Rot(0));
         }
         EndedResult er= estimateCost(transitionSystem[currentVertex], b2Transform_zero, d, controlGoal);
         vertex_set_phi(currentVertex, evaluationFunction(er, currentVertex, m_plan));
@@ -681,7 +681,7 @@ TEST_P(ConfiguratorTakeBool, EvaluationFunctionTurn){
         else{
             transitionSystem[currentVertex].outcome=simResult::crashed;
             transitionSystem[currentVertex].Dn.valid;
-            transitionSystem[currentVertex].Dn.setPose(b2Transform(b2Vec2(0.5, 0), b2Rot(0)));
+            transitionSystem[currentVertex].Dn.bf.pose =b2Transform(b2Vec2(0.5, 0), b2Rot(0));
         }
         EndedResult er= estimateCost(transitionSystem[currentVertex], b2Transform_zero, d, controlGoal);
         vertex_set_phi(currentVertex, evaluationFunction(er, currentVertex, m_plan));

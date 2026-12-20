@@ -95,7 +95,7 @@ TEST(ClearVoyance, Query){
     DebugB2BTest::ClearVoyanceTest cv;
     Disturbance d(AVOID);
     b2Transform t=b2Transform(b2Vec2(1.0, 0), b2Rot(0));
-    d.setPose(t);
+    d.bf.pose =t;
     cv.add(0, d);
     EXPECT_EQ(cv.query(0).bf.pose, t);     
     EXPECT_EQ(cv.query(1).affordance, NONE); //not found
@@ -106,7 +106,7 @@ TEST(ClearVoyance, Pop){
     DebugB2BTest::ClearVoyanceTest cv;
     Disturbance d(AVOID), d2(AVOID);
     b2Transform t=b2Transform(b2Vec2(1.0, 0), b2Rot(0));
-    d2.setPose(t);
+    d2.bf.pose =t;
     cv.add(0, d);
     cv.add(0, d2);
     cv.add(1, d);
