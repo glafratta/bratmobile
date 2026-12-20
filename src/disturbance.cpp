@@ -154,56 +154,14 @@ Disturbance::Disturbance(b2Body* b){
     affordance=1;
 }
 
-// b2Vec2 Disturbance::getPosition()const{
-//     return bf.pose.p;
-// }
-
-// bool Disturbance::isValid()const{
-//     return valid;
-// }
-
 float Disturbance::getAngle(b2Body* b){
     return getAngle(b->GetTransform());
 }
 
-// void Disturbance::setPosition(b2Vec2 pos){
-//     bf.pose.p.Set(pos.x, pos.y);
-// }
-
-// void Disturbance::setPosition(float x, float y){
-//     bf.pose.p.Set(x, y);
-// }
-
-// Affordance Disturbance::getAffIndex()const{
-//     return affordance;
-// }
-
-// void Disturbance::set_affordance(Affordance a){
-//     affordance=a;
-// }
-
-// void Disturbance::invalidate(){
-//     valid =0;
-// }
-
-// void Disturbance::validate(){
-//     valid=1;
-// }
-
-// b2Transform Disturbance::pose()const{
-//     return bf.pose;
-// }
-
-// void Disturbance::setPose(b2Transform t){
-//     bf.pose=t;
-// }
 
 void Disturbance::setAsBox(float w, float l){
     bf.halfLength=l;
     bf.halfWidth=w;
 }
 
-// BodyFeatures Disturbance::bodyFeatures()const{
-//     return bf;
-// }
 

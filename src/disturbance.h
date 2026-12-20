@@ -106,33 +106,7 @@ struct Disturbance{
 
     float getAngle(b2Body* b);
 
-    // void setPosition(b2Vec2 pos);
-    
-    // void setPosition(float x, float y);
-
-    // b2Vec2 getPosition()const;
-
-    // bool isValid()const;
-
-    // Affordance getAffIndex()const;
-
-    //void set_affordance(Affordance a);
-
-    // void invalidate();
-
-    // void validate();
-
-    //b2Transform pose()const;
-
-    // void setPose(b2Transform t);
-
     void setAsBox(float w, float l);
-
-    // BodyFeatures bodyFeatures()const;
-
-    // float halfLength();
-
-    // float halfWidth();
 
     std::vector <b2Vec2> vertices()const; //global vertices
 
