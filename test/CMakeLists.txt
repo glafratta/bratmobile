@@ -1,6 +1,6 @@
  PROJECT(test)
  
-cmake_minimum_required(VERSION 3.1.0)
+cmake_minimum_required(VERSION 4.2)
 
 find_package(OpenCV REQUIRED)
 
@@ -11,7 +11,7 @@ find_package(PkgConfig)
 find_package(Threads)
 
 find_package(fastcdr REQUIRED)
-find_package(fastrtps REQUIRED)
+
 
 include(CTest)
 

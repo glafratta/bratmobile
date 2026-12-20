@@ -139,10 +139,6 @@ void ClosedLoop_Tracker::on_new_task(const Task &task, const Task & goal){
     makeAttentionWindow(goal, task);
 }
 
-
-
-//void ClosedLoop_Tracker::on_new_reading(const Task & goal, const Task & currentTask){}
-
 float ClosedLoop_Tracker::window_area(){
     b2AABB aabb;
     attention_window.ComputeAABB(&aabb, b2Transform_zero, 0);

@@ -7,7 +7,6 @@ bool AttentiveConfigurator::recycle_plan(vertexDescriptor v, vertexDescriptor &v
 	bool been = matchType==StateMatcher::ABSTRACT || matchType==StateMatcher::_TRUE;
 	Task controlGoal_adjusted= controlGoal;
 	//position of task start with respect to goal disturbance (pov)
-	//shift_start= b2MulT(b2MulT(sk_first_start, controlGoal.getStart()), transitionSystem[task_start].start);
 	shift_start= b2MulT( sk_first_start,transitionSystem[task_start].start);
 	b2Transform pov_goalStart=b2MulT(controlGoal.getStart(), sk_first_start); //simulated state from pov of goal start
 	b2Transform adjustGoal=b2Mul(pov_goalStart,transitionSystem[task_start].start);
@@ -22,7 +21,6 @@ bool AttentiveConfigurator::recycle_plan(vertexDescriptor v, vertexDescriptor &v
 	ExecutionInfo info=package_info(TransitionSystem::null_vertex(), been);
 	info.overarchingGoal(controlGoal_adjusted); 
 	auto plan_tmp=planner->plan(transitionSystem, v, info, &finished); //not v but task start
-	//printf("out of explore planner\n");
 	if (finished){
 		plan_prov=plan_tmp;
 		result=true;
@@ -124,12 +122,6 @@ void DiscreteConfigurator::transitionMatrix(vertexDescriptor v, Direction d, ver
 			transitionSystem[v].options.push_back(LEFT);// = {DEFAULT, LEFT, RIGHT};
 		}	
 	}
-	//allow for tasks which have been encountered before and have oe nonempty but not visited
-	//to explore driving in DEFAULT ahead (prevented in AttentiveConfigurator::transitionMatrix)
-	// if (std::pair<bool, edgeDescriptor> ve=gt::visitedEdge(oe, transitionSystem, currentVertex);
-	// 		executingThisTask && !ve.first){
-	// 			transitionSystem[v].options.emplace(transitionSystem[v].options.begin(), DEFAULT);
-	// 		}
 	
 }
 

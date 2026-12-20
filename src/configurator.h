@@ -3,7 +3,6 @@
 #include <dirent.h>
 #include <thread>
 #include <filesystem>
-#include <ncurses.h>
 #include <fstream>
 #include <algorithm>
 #include <random>
@@ -74,17 +73,21 @@ virtual void init(Task _task=Task());
  */
 virtual bool Spawner(); 
 
-int getIteration(){
-	return iteration;
-}
+/**
+ * @brief Returns the amount of time the Spawner function has been called
+  */
+int getIteration();
 
-void addIteration(int i=1){
-	iteration+=i;
-}
+/**
+ * @brief Adds to the iteration counter (see getIteration)
+*/
+void addIteration(int i=1);
 
-void assignDisturbanceToTask(const Disturbance & d, Task & t);
 
-
+/**
+ * @brief Adds a new vertex corresponding to a new Task which corresponds to
+ * the control goal
+*/
 void dummy_vertex(vertexDescriptor src);
 
 /**
@@ -96,6 +99,9 @@ void dummy_vertex(vertexDescriptor src);
  */
 simResult simulate(Task t, b2World & w);
 
+/**
+ * @brief Calculates simulation time based on distance travelled and the BOX2DRANGE
+ */
 virtual float remainingSimulationTime(const Task * const t=NULL);
 
 /**
@@ -125,13 +131,6 @@ std::pair<edgeDescriptor, bool> addVertex(const vertexDescriptor & src, vertexDe
  */
 virtual void explore_plan(b2World&)=0;
 
-//std::vector <vertexDescriptor> back_planner(TransitionSystem&, vertexDescriptor, vertexDescriptor root=0);
-
-// //starts thread
-// void start(); 
-
-// //stops thread
-// void stop(); 
 
 void registerInterface(MotorInterface *);
 
@@ -161,7 +160,6 @@ virtual void change_task();
 */
 void update_graph(TransitionSystem& g, const TrackingResult & tr);
 
-//round angle to a divisor of PI/2
 /**
  * @brief Approximating angle to divisors of pi/2
  * @param angle the angle to approximate
@@ -191,47 +189,27 @@ std::pair <bool, Direction> getOppositeDirection(Direction d);
 void adjust_simulated_task(const vertexDescriptor&v,  Task& t);
 
 
-void register_controller(Controller * controller){
-	task_controller=controller;
-}
+void register_controller(Controller * controller);
 
-Controller* get_controller(){
-	return task_controller;
-}
+Controller* get_controller();
+
 /**
 * @brief registers and initialises the tracker to the goal
 */
-void register_tracker(Tracker * _tracker){
-	if (!_tracker){return;}
-	tracker=_tracker;
-	tracker->init(controlGoal);
-}
+void register_tracker(Tracker * _tracker);
 
-Tracker * get_tracker()const {
-	return tracker;
-}
+Tracker * get_tracker()const;
 
-MotorInterface * get_motor_interface(){
-	return control;
-}
+MotorInterface * get_motor_interface();
 
 
+void register_planner(Planner * _p);
 
-void register_planner(Planner * _p){
-	planner=_p;
-}
+void setSimulationStep(float f);
 
-void setSimulationStep(float f){
-	simulationStep=f;
-}
+void register_logger(Logger * l);
 
-void register_logger(Logger * l){
-	logger=l;
-}
-
-void register_goalChanger(GoalChanger * gc){
-	goal_changer=gc;
-}
+void register_goalChanger(GoalChanger * gc);
 
 /**
  * @brief Matrix multiply by transpose
@@ -268,8 +246,6 @@ static void Mul(const b2Transform& B, Task &task);
  */
 virtual Robot makeRobot(b2World& world, const Task & task);
 
-//Disturbance * getGoalDisturbance(){return &controlGoal.disturbance;}
-
 bool areInterfacesSetUp();
 
 /**
@@ -289,26 +265,11 @@ void assignBodyFeatures(Task & t, const BodyFeatures & bf);
  */
 void assignDimensions(Task & t, float halfLength, float halfWidth);
 
-void register_worldBuilder(WorldBuilder * wb){
-	if (worldBuilder){
-		delete worldBuilder;
-	}
-	worldBuilder=wb;
-}
+void register_worldBuilder(WorldBuilder * wb);
 
-b2Transform get_start(const Task *const t){
-	if (!t){
-		throw std::invalid_argument("null pointer to task");
-	}
-	return t->start;	
-}
+b2Transform get_start(const Task *const t);
 
-Direction get_direction(const Task *const t){
-	if (!t){
-		throw std::invalid_argument("null pointer to task");
-	}
-	return t->direction;	
-}
+Direction get_direction(const Task *const t);
 };
 
 /**

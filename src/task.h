@@ -182,42 +182,12 @@ class Listener : public b2ContactListener {
     public:
     Listener(){}
     Listener(Disturbance * _d): d_ptr(_d){}
-        void BeginContact(b2Contact * contact) {
-        b2Fixture * fixtureA= contact->GetFixtureA();
-        b2Fixture * fixtureB= contact->GetFixtureB();
-        b2BodyUserData bodyData = fixtureA->GetBody()->GetUserData();
-        if (bodyData.pointer==ROBOT_FLAG) { //if fixtureA belongs to robot
-            b2Body * other = contact->GetFixtureB()->GetBody();
-            if (fixtureA->IsSensor()){
-                if (other->GetUserData().pointer==DISTURBANCE_FLAG){
-                    d_ptr->validate();
-                }
-                return;
-            }
-            if (fixtureB->IsSensor()){
-                return;
-            }
-            collisions.push_back(other);
-        }
-        bodyData = fixtureB->GetBody()->GetUserData();
-        if (bodyData.pointer==ROBOT_FLAG) {//WAS IF BODYDATA.POINTER if fixtureB belongs to robot
-            b2Body * other = contact->GetFixtureA()->GetBody();
-            if (fixtureB->IsSensor()){
-                if (other->GetUserData().pointer==DISTURBANCE_FLAG){
-                    d_ptr->validate();
-                }
-                return;
-            }
-            if (fixtureA->IsSensor()){
-                return;
-            }
-            collisions.push_back(other);
-            }       
-        }
 
-        std::vector <b2Body*> get_collisions(){
-            return collisions;
-        }
+    void BeginContact(b2Contact * contact);
+    
+    std::vector <b2Body*> get_collisions(){
+        return collisions;
+    }
 	};
 
 public:
@@ -256,8 +226,6 @@ void setEndCriteria(const Distance& distance);
 void setEndCriteria(const EndCriteria & ec){
     endCriteria=ec;
 }
-
-// void adjustEndCriteria(b2Transform t){endCriteria.adjust(t);}
 
 /**
  * @brief Check if this task has ended based on state information (default are info for the task which calls the method)
