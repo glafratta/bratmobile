@@ -123,11 +123,6 @@ Disturbance::Disturbance(AffordanceIndex i){
     affordanceIndex = i;
 }
 
-Disturbance::Disturbance(AffordanceIndex i, b2Vec2 p){
-    affordanceIndex = i;
-    bf.pose.Set(p, 0);
-    valid =1;
-}    
 
 Disturbance::Disturbance(AffordanceIndex i, b2Vec2 p, float a){
     affordanceIndex = i;
