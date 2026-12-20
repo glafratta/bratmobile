@@ -385,8 +385,8 @@ TEST(AffineTransform, NotReturnGarbage){
     Disturbance d(PURSUE, position);
     Task task(d, DEFAULT);
     Configurator::MulT(-shift, task);
-    EXPECT_EQ(task.get_disturbance().getPosition().x, 2);
-    EXPECT_EQ(task.get_disturbance().getPosition().y, 0);
+    EXPECT_EQ(task.get_disturbance().bf.pose.p.x, 2);
+    EXPECT_EQ(task.get_disturbance().bf.pose.p.y, 0);
     EXPECT_EQ(task.get_disturbance().pose().q.GetAngle(), 0);
     EXPECT_EQ(task.getStart(), shift);
 }

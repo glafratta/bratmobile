@@ -258,7 +258,7 @@ bool WorldBuilder::checkDisturbance(Pointf p, bool& obStillThere, Task * curr, f
         if (!curr->get_disturbance().isValid()){
             return result;
         }
-        cv::Rect2f rect(curr->get_disturbance().getPosition().x-range, curr->get_disturbance().getPosition().y+range, range*2, range*2);
+        cv::Rect2f rect(curr->get_disturbance().bf.pose.p.x-range, curr->get_disturbance().bf.pose.p.y+range, range*2, range*2);
 		if (p.inside(rect)){
 			obStillThere =1;
             result =1;
@@ -276,7 +276,7 @@ b2Vec2 averagePoint(const CoordinateContainer & c, Disturbance & d, float rad = 
     centroid.x/=c.size();
     centroid.y/=c.size();
     result = d.bf.pose.p- centroid;
-    d.bf.pose.p(centroid);
+    d.bf.pose.p = centroid;
     return result;
 }
 

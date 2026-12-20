@@ -101,7 +101,7 @@ simResult Configurator::simulate(Task  t, b2World & w){ //State& state, State sr
 float Configurator::remainingSimulationTime(const Task *const t){
 	float distance=BOX2DRANGE;
 	if (controlGoal.disturbance.isValid()){
-		distance= controlGoal.disturbance.getPosition().Length();
+		distance= controlGoal.disturbance.bf.pose.p.Length();
 	}
 	return distance/controlGoal.action.getLinearSpeed();
 
@@ -247,7 +247,7 @@ void Configurator::update_graph(TransitionSystem&g, const TrackingResult & tr){
 		char goal[40];
 		sprintf(goal, "/tmp/goal%04i.txt", iteration);
 		FILE * goalFile=fopen(goal, "w");
-		fprintf(goalFile, "%0.3f\t%0.3f\n", controlGoal.disturbance.getPosition().x, controlGoal.disturbance.getPosition().y);
+		fprintf(goalFile, "%0.3f\t%0.3f\n", controlGoal.disturbance.bf.pose.p.x, controlGoal.disturbance.bf.pose.p.y);
 		fclose(goalFile);
 	}
 		if (!tracker){

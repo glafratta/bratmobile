@@ -96,7 +96,7 @@ std::vector <Frontier> frontierVertices(vertexDescriptor v, TransitionSystem& g,
 	std::pair<edgeDescriptor, bool> ep=boost::edge(MOVING_VERTEX, v, g); 
 	vertexDescriptor v0=v, v1=v, v0_exp;
 	//do{
-		if ((info.overarchingGoal().get_disturbance().getPosition()-g[v].endPose.p).Length() >= DISTANCE_ERROR_TOLERANCE){
+		if ((info.overarchingGoal().get_disturbance().bf.pose.p-g[v].endPose.p).Length() >= DISTANCE_ERROR_TOLERANCE){
 			auto es=boost::out_edges(v, g);
 			for (auto ei=es.first; ei!=es.second; ei++){
 			std::vector <vertexDescriptor>connecting;

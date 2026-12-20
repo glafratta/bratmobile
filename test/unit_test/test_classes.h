@@ -1224,7 +1224,7 @@ int ConfiguratorTestTransitionMatrix::expectedOptions(Direction dir, simResult::
     }
     else if (o==simResult::successful){
         if (dir==LEFT || dir==RIGHT){
-            if (d.getPosition().x<0){
+            if (d.bf.pose.p.x<0){
                 return 2;
             }
             else{
@@ -1232,7 +1232,7 @@ int ConfiguratorTestTransitionMatrix::expectedOptions(Direction dir, simResult::
             }
         }
         else{
-           if (d.isValid() && d.getPosition().y !=0 ){
+           if (d.isValid() && d.bf.pose.p.y !=0 ){
                 return 3;
             }
             else{

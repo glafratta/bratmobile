@@ -95,8 +95,8 @@ struct Disturbance{
 
     Disturbance(){};
     Disturbance(AffordanceIndex i);
-    
-    Disturbance(AffordanceIndex i, b2Vec2 p, float a=0);
+        
+    Disturbance(AffordanceIndex i, b2Vec2 p, float a=0.0f);
 
     Disturbance(BodyFeatures _bf);
 
@@ -110,7 +110,7 @@ struct Disturbance{
     
     // void setPosition(float x, float y);
 
-    b2Vec2 getPosition()const;
+    // b2Vec2 getPosition()const;
 
     bool isValid()const;
 

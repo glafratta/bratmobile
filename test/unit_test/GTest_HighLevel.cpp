@@ -56,10 +56,10 @@ TEST_P(HighLevelInterruptTestTest, GenerateInterruptPoint){
         }
         configurator->vertex_set_endPose(configurator->get_current_vertex(), b2Transform(b2Vec2(0,0), b2Rot(angle)));
     }
-    Pointf obstacle(disturbance.getPosition().x, disturbance.getPosition().y);
+    Pointf obstacle(disturbance.bf.pose.p.x, disturbance.bf.pose.p.y);
     Pointf newObstacle=generateInterruptingPoint(-1);
     configurator->set_data2fp({obstacle, newObstacle});
-    BodyFeatures bf1(b2Transform(disturbance.getPosition(), b2Rot(0))), bf2(b2Transform(b2Vec2(newObstacle.x, newObstacle.y),b2Rot(0)));
+    BodyFeatures bf1(b2Transform(disturbance.bf.pose.p, b2Rot(0))), bf2(b2Transform(b2Vec2(newObstacle.x, newObstacle.y),b2Rot(0)));
     b2World world(GRAVITY);
     configurator->get_worldbuilder()->set_world_objects({bf2});
     for (Direction d: allDirections){
@@ -70,13 +70,13 @@ TEST_P(HighLevelInterruptTestTest, GenerateInterruptPoint){
         EXPECT_GT(sim.step, 0);
         if (task.get_direction()==GetParam()){
             EXPECT_EQ(sim.resultCode, simResult::crashed);
-            EXPECT_NEAR(sim.collision.getPosition().x, newObstacle.x, 0.01);
-            EXPECT_NEAR(sim.collision.getPosition().y, newObstacle.y, 0.01);
+            EXPECT_NEAR(sim.collision.bf.pose.p.x, newObstacle.x, 0.01);
+            EXPECT_NEAR(sim.collision.bf.pose.p.y, newObstacle.y, 0.01);
         }
         else{
             EXPECT_NE(sim.resultCode, simResult::crashed);
-            EXPECT_EQ(sim.collision.getPosition().x, 10000);
-            EXPECT_EQ(sim.collision.getPosition().y, 10000);
+            EXPECT_EQ(sim.collision.bf.pose.p.x, 10000);
+            EXPECT_EQ(sim.collision.bf.pose.p.y, 10000);
 
         }    
         if (::testing::Test::HasFailure()){

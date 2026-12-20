@@ -58,8 +58,8 @@ float Disturbance::getAngle(b2Transform t){ //gets the angle of an Disturbance w
         //reference is position vector 2. If the angle >0 means that Disturbance 1 is to the left of Disturbance 2
         float angle;
         b2Vec2 thisToB;
-        thisToB.x = getPosition().x-t.p.x;
-        thisToB.y = getPosition().y - t.p.y;
+        thisToB.x = bf.pose.p.x-t.p.x;
+        thisToB.y = bf.pose.p.y - t.p.y;
         float cosA = (thisToB.x * cos(t.q.GetAngle())+ thisToB.y*sin(t.q.GetAngle()))/thisToB.Length();
         angle = acos(cosA);
         return angle;
@@ -123,7 +123,6 @@ Disturbance::Disturbance(AffordanceIndex i){
     affordanceIndex = i;
 }
 
-
 Disturbance::Disturbance(AffordanceIndex i, b2Vec2 p, float a){
     affordanceIndex = i;
     bf.pose.Set(p, a);
@@ -155,9 +154,9 @@ Disturbance::Disturbance(b2Body* b){
     affordanceIndex=1;
 }
 
-b2Vec2 Disturbance::getPosition()const{
-    return bf.pose.p;
-}
+// b2Vec2 Disturbance::getPosition()const{
+//     return bf.pose.p;
+// }
 
 bool Disturbance::isValid()const{
     return valid;
