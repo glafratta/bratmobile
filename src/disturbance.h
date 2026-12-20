@@ -139,8 +139,6 @@ struct Disturbance{
 
     std::vector <b2Vec2> vertices()const; //global vertices
 
-   // bool operator==(const Disturbance & d);
-
     bool operator==(const Disturbance & d)const;
 
 }; 
@@ -150,7 +148,6 @@ struct simResult{
     enum resultType {successful =0, crashed =1, safeForNow=2}; //successful =0, crashed =1, safeForNow=2
     resultType resultCode= resultType::successful;
     Disturbance collision;
-    //bool valid = 0;
     b2Transform endPose = b2Transform(b2Vec2(0.0, 0.0), b2Rot(0));
     int step=0;
 
@@ -158,11 +155,9 @@ struct simResult{
     simResult(){}
 
     simResult(resultType code): resultCode(code){
-     //   valid =1;
     }
 
     simResult(resultType code, Disturbance obst): resultCode(code), collision(obst){
-       // valid =1;
     }
 };
 
