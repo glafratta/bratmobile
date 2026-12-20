@@ -7,7 +7,7 @@ TrackingResult Tracker::get_transform(const Task &t, const CoordinateContainer &
         result.displacement= t.getAction().getTransform(LIDAR_SAMPLING_RATE);
     }
     result.observed_disturbance=t.get_disturbance();
-    result.observed_disturbance.setPose(b2help::InvMul(result.displacement, t.get_disturbance().pose()));
+    result.observed_disturbance.setPose(b2help::InvMul(result.displacement, t.get_disturbance().bf.pose));
     return result;
 }
 
@@ -45,8 +45,8 @@ cv::Rect2f ClosedLoop_Tracker::real_world_focus(const Task * t){
     cv::Point2f bl; //bottom left (documentation CV says top left but not true)
     float max_dimension=std::max(t->get_disturbance().bf.width(), t->get_disturbance().bf.length());
     max_dimension+=0.02;    
-    bl.x=t->get_disturbance().pose().p.x-(max_dimension/2);
-    bl.y=t->get_disturbance().pose().p.y-(max_dimension/2);
+    bl.x=t->get_disturbance().bf.pose.p.x-(max_dimension/2);
+    bl.y=t->get_disturbance().bf.pose.p.y-(max_dimension/2);
     cv::Rect2f focus(bl.x, bl.y, max_dimension, max_dimension);
     return focus; //upright bounding rectangle: increases area represented
 }
@@ -77,8 +77,8 @@ TrackingResult ClosedLoop_Tracker::get_transform(const Task & t, const Coordinat
     }
     result.observed_disturbance=*new_d_it;
     correctAngle(result.observed_disturbance.bf, t.get_disturbance().bf);
-    calc_transform(result.displacement, result.observed_disturbance.pose(), t.get_disturbance().pose());
-    //result.displacement = b2MulT(t.get_disturbance().pose(), result.observed_disturbance.pose());
+    calc_transform(result.displacement, result.observed_disturbance.bf.pose, t.get_disturbance().bf.pose);
+    //result.displacement = b2MulT(t.get_disturbance().bf.pose, result.observed_disturbance.bf.pose);
     result.displacement=-result.displacement;
     return result;
 }

@@ -101,7 +101,7 @@ class UserInputConfigurator: public virtual DebugConfigurator{
             disturbance.affordance=AVOID;
             transitionSystem[v1].Dn=disturbance;
             transitionSystem[v1].Di=controlGoal.get_disturbance();
-            transitionSystem[v1].endPose.p.x=disturbance.pose().p.x-0.07;
+            transitionSystem[v1].endPose.p.x=disturbance.bf.pose.p.x-0.07;
         }
         else{
             disturbance.affordance = affordanceSetter->getAffordance();
@@ -127,17 +127,17 @@ class UserInputConfigurator: public virtual DebugConfigurator{
         currentTask.set_change(true);
         transitionSystem[e.first].step=1;
         transitionSystem[e.first].it_observed=iteration;
-        debug::print_pose(transitionSystem[v1].Di.pose(), "Di:");
-        debug::print_pose(transitionSystem[v1].Dn.pose(), "Dn:");
+        debug::print_pose(transitionSystem[v1].Di.bf.pose, "Di:");
+        debug::print_pose(transitionSystem[v1].Dn.bf.pose, "Dn:");
         m_plan={v1};
 
     }
 
     void assignNewGoal(Disturbance &disturbance){
         float howFarShift=.5;
-        if (disturbance.pose().p.y<0) howFarShift=-howFarShift;
+        if (disturbance.bf.pose.p.y<0) howFarShift=-howFarShift;
         b2Transform newGoal; //goal in line with the obstacle
-        newGoal.p=b2Vec2(0, howFarShift)+disturbance.pose().p;
+        newGoal.p=b2Vec2(0, howFarShift)+disturbance.bf.pose.p;
         controlGoal=Task(Disturbance(PURSUE, newGoal.p), UNDEFINED); //set goal
         init(controlGoal);
         register_tracker(tracker); //make tracker to track the new goal
@@ -213,7 +213,7 @@ class UserInputDR:public UserInputConfigurator{
             task.setEndCriteria(Distance(0.14));
         }
 
-        std::cout<<"goal valid "<<controlGoal.get_disturbance().affordance<<" pose x="<<controlGoal.get_disturbance().pose().p.x<<" y="<<controlGoal.get_disturbance().pose().p.y<<std::endl;
+        std::cout<<"goal valid "<<controlGoal.get_disturbance().affordance<<" pose x="<<controlGoal.get_disturbance().bf.pose.p.x<<" y="<<controlGoal.get_disturbance().bf.pose.p.y<<std::endl;
         simResult sr=simulate(task, world);
         std::cout<<"simulated!"<<sr.step<<" steps"<<std::endl;
         vertexDescriptor v1=boost::add_vertex(transitionSystem);

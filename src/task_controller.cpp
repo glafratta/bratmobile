@@ -85,7 +85,7 @@ Task Wise_Controller::task_to_execute(const std::vector<vertexDescriptor>&p, con
     }
 	vertexDescriptor plan_end=p[p.size()-1];
 	if (controlGoal.get_disturbance().affordance!=NONE){
-		_D_to_goal=b2MulT(disturbance_q.pose() , controlGoal.get_disturbance().pose()); //assumes that the last step in the plan reaches the goal
+		_D_to_goal=b2MulT(disturbance_q.bf.pose , controlGoal.get_disturbance().bf.pose); //assumes that the last step in the plan reaches the goal
 	}
 	t.setMotorStep(motor_step(t.getAction(), start_to_end.p.Length()));
 	return t;

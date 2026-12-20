@@ -2,8 +2,8 @@
 
 
 // void Configurator::explore_plan(b2World&world){
-// 	debug::print_pose(controlGoal.disturbance.pose(), "Goal at:");
-// 	printf("distance from goal=%f\n", controlGoal.disturbance.pose().p.Length());
+// 	debug::print_pose(controlGoal.disturbance.bf.pose, "Goal at:");
+// 	printf("distance from goal=%f\n", controlGoal.disturbance.bf.pose.p.Length());
 // 	if (iteration>1){
 // 		return;
 // 	}

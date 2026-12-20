@@ -190,9 +190,9 @@ float Disturbance::getAngle(b2Body* b){
 //     valid=1;
 // }
 
-b2Transform Disturbance::pose()const{
-    return bf.pose;
-}
+// b2Transform Disturbance::pose()const{
+//     return bf.pose;
+// }
 
 void Disturbance::setPose(b2Transform t){
     bf.pose=t;

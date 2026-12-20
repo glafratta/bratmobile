@@ -97,7 +97,7 @@ TEST(ClearVoyance, Query){
     b2Transform t=b2Transform(b2Vec2(1.0, 0), b2Rot(0));
     d.setPose(t);
     cv.add(0, d);
-    EXPECT_EQ(cv.query(0).pose(), t);     
+    EXPECT_EQ(cv.query(0).bf.pose, t);     
     EXPECT_EQ(cv.query(1).affordance, NONE); //not found
 }
 
@@ -111,7 +111,7 @@ TEST(ClearVoyance, Pop){
     cv.add(0, d2);
     cv.add(1, d);
     cv.pop(0);
-    EXPECT_EQ(cv.query(0).pose(), t);   
+    EXPECT_EQ(cv.query(0).bf.pose, t);   
     EXPECT_EQ(cv.size(), 2);  
 }
 
@@ -128,7 +128,7 @@ TEST_F(DebugB2BTest, AddOptionsHindSight){
 TEST_F(DebugB2BTest, Add180TurnToClearvoyance){
     iteration++;
     auto v0=make_successful(MOVING_VERTEX, LEFT).m_target;
-    auto v1=make_v1_crashed(v0, b2Transform_zero, b2Transform_zero, generateGoal().pose()).m_target;
+    auto v1=make_v1_crashed(v0, b2Transform_zero, b2Transform_zero, generateGoal().bf.pose).m_target;
     setAllVisited();
     addOptionsInHindsight(MOVING_VERTEX, v0,v1);
     EXPECT_EQ(transitionSystem[v0].options.size(), 0);

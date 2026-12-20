@@ -122,7 +122,7 @@ struct Disturbance{
 
     // void validate();
 
-    b2Transform pose()const;
+    //b2Transform pose()const;
 
     void setPose(b2Transform t);
 

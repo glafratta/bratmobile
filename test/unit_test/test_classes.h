@@ -676,7 +676,7 @@ protected:
          * @param goal goal disturbance
          */
         void set_Di_to_goal(const Disturbance & goal){
-            _D_to_goal=b2MulT(disturbance_q.pose(), goal.pose());
+            _D_to_goal=b2MulT(disturbance_q.bf.pose, goal.bf.pose);
         }
     };
 
@@ -910,7 +910,7 @@ bool DebugConfigurator::plan_reaches_horizon(){
 }
 
 bool DebugConfigurator::plan_reaches_goal(){
-    return (plan_end_b2Vec2()-controlGoal.get_disturbance().pose().p).Length()<0.02;
+    return (plan_end_b2Vec2()-controlGoal.get_disturbance().bf.pose.p).Length()<0.02;
 }
 
 Task DebugConfigurator::generateGoalTask(){

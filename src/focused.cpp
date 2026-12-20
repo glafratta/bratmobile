@@ -355,7 +355,7 @@ void FocusedConfigurator::transitionMatrix(vertexDescriptor v, Direction d, vert
 			auto defaultVisited=gt::visitedEdge(gt::outEdges(transitionSystem, v, DEFAULT), transitionSystem, currentVertex);
 			if (!defaultVisited.first){ //used to be just the inside of this statement
 				transitionSystem[v].options = {DEFAULT};
-				if ((src==currentVertex && controlGoal.getAffordance()==PURSUE && SignedVectorLength(controlGoal.get_disturbance().pose().p)<0) ){
+				if ((src==currentVertex && controlGoal.getAffordance()==PURSUE && SignedVectorLength(controlGoal.get_disturbance().bf.pose.p)<0) ){
 					transitionSystem[v].options.push_back(d);
 				}
 			}

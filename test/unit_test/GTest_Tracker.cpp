@@ -180,9 +180,9 @@ TEST_P(TestEnvironment, AttentionWindow){
     configurator.adjust_goal_expectation();
     configurator.estimate_current_vertex();
     //tracker.on_new_reading(configurator.getGoal(), configurator.getTask());
-    EXPECT_EQ(tracker.get_tracked_disturbance()->pose().p.x,configurator.getDi().pose().p.x);
-    EXPECT_EQ(tracker.get_tracked_disturbance()->pose().p.y,configurator.getDi().pose().p.y);
-    EXPECT_EQ(tracker.get_tracked_disturbance()->pose().q.GetAngle(),configurator.getDi().pose().q.GetAngle());
+    EXPECT_EQ(tracker.get_tracked_disturbance()->bf.pose.p.x,configurator.getDi().bf.pose.p.x);
+    EXPECT_EQ(tracker.get_tracked_disturbance()->bf.pose.p.y,configurator.getDi().bf.pose.p.y);
+    EXPECT_EQ(tracker.get_tracked_disturbance()->bf.pose.q.GetAngle(),configurator.getDi().bf.pose.q.GetAngle());
     EXPECT_EQ(configurator.goalAffordance(), affSolution);
     if (std::get<0>(GetParam())==AVOID){
         EXPECT_TRUE(overlaps(tracker.getAttentionWindow(), tracker.get_tracked_disturbance()));
@@ -310,7 +310,7 @@ TEST_P(TestDeadReckoning, InvMulGoal){
     for (int i=0; i<20; i++){
         Configurator::InvMul(t2, t);
     }
-    float disturbanceAngle=t.get_disturbance().pose().q.GetAngle();
+    float disturbanceAngle=t.get_disturbance().bf.pose.q.GetAngle();
     float t1Angle=t1.q.GetAngle();
     if (std::get<0>(directions)==std::get<1>(directions)){
         EXPECT_EQ(std::signbit(disturbanceAngle), std::signbit(-t1Angle));

@@ -28,7 +28,7 @@ bool overlaps(b2Body * robot, const Disturbance *const disturbance){
 	if (disturbance==NULL || disturbance->affordance!= AVOID ){
 		return true;
 	}
-	b2Transform robot_pose=robot->GetTransform(), d_pose= disturbance->pose();
+	b2Transform robot_pose=robot->GetTransform(), d_pose= disturbance->bf.pose;
 	b2PolygonShape d_shape;
 	d_shape.SetAsBox(disturbance->bf.halfWidth, disturbance->bf.halfLength, b2Vec2(0,0), 0);
 	return b2TestOverlap(sensor->GetShape(), 0, &d_shape, 0,robot_pose, d_pose);
@@ -353,7 +353,7 @@ b2Transform Task::from_Di(const  b2Transform* custom_start, Disturbance * d_obs)
     if (NULL!=custom_start){
         _start=*custom_start;
     }
-	return b2MulT(_start, d->pose());
+	return b2MulT(_start, d->bf.pose);
 }
 
 EndCriteria Task::getEndCriteria(const Disturbance &d){

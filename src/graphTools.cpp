@@ -4,21 +4,21 @@ b2Transform State::start_from_Di()const{
 	if (Di.affordance==NONE){
 		return b2Transform_inf;
 	}
-	return b2MulT(start, Di.pose());
+	return b2MulT(start, Di.bf.pose);
 }
 
 b2Transform State::start_from_Dn()const{
 	if (Dn.affordance==NONE){
 		return b2Transform_inf;
 	}
-	return b2MulT(start, Dn.pose());
+	return b2MulT(start, Dn.bf.pose);
 }
 
 b2Transform State::end_from_Dn()const{
 	if (Dn.affordance==NONE){
 		return b2Transform_inf;
 	}
-	return b2MulT(endPose, Dn.pose());
+	return b2MulT(endPose, Dn.bf.pose);
 
 }
 
@@ -26,7 +26,7 @@ b2Transform State::end_from_Di()const{
 	if (Di.affordance==NONE){
 		return b2Transform_inf;
 	}
-	return b2MulT(endPose, Di.pose());
+	return b2MulT(endPose, Di.bf.pose);
 }
 
 float State::distance()const{

@@ -214,10 +214,10 @@ TEST_F(ConfiguratorTest, UpdateGraph){
     TrackingResult tr(Dn);
     tr.displacement=b2Transform(b2Vec2(.5, .27), b2Rot(M_PI_4));
     update_graph(transitionSystem, tr);
-    EXPECT_FALSE(transitionSystem[1].Di.pose()==Di.pose());
-    EXPECT_FALSE(transitionSystem[1].Dn.pose()==Dn.pose());
-    EXPECT_FALSE(controlGoal.get_disturbance().pose()==goal.pose());
-    EXPECT_TRUE(currentTask.get_disturbance().pose()==Dn.pose());
+    EXPECT_FALSE(transitionSystem[1].Di.bf.pose==Di.bf.pose);
+    EXPECT_FALSE(transitionSystem[1].Dn.bf.pose==Dn.bf.pose);
+    EXPECT_FALSE(controlGoal.get_disturbance().bf.pose==goal.bf.pose);
+    EXPECT_TRUE(currentTask.get_disturbance().bf.pose==Dn.bf.pose);
     EXPECT_NE(controlGoal.getStart().p.Length(), 0);
 }
 
@@ -387,7 +387,7 @@ TEST(AffineTransform, NotReturnGarbage){
     Configurator::MulT(-shift, task);
     EXPECT_EQ(task.get_disturbance().bf.pose.p.x, 2);
     EXPECT_EQ(task.get_disturbance().bf.pose.p.y, 0);
-    EXPECT_EQ(task.get_disturbance().pose().q.GetAngle(), 0);
+    EXPECT_EQ(task.get_disturbance().bf.pose.q.GetAngle(), 0);
     EXPECT_EQ(task.getStart(), shift);
 }
 
@@ -419,10 +419,10 @@ TEST_P(ConfiguratorTest2DT, adjustGoal){
     m_plan={v1};
     math::MulT(tr.displacement, tr.displacement);
     update_graph(transitionSystem, tr);
-    b2Transform expected =b2MulT(controller.get_disturbance().pose(), transitionSystem[plan_end()].Di.pose()); //position of goal wrt current disturbance
+    b2Transform expected =b2MulT(controller.get_disturbance().bf.pose, transitionSystem[plan_end()].Di.bf.pose); //position of goal wrt current disturbance
     /**/
     adjust_goal_expectation(); //what we're actually testing
-    b2Transform observed =b2MulT(currentTask.get_disturbance().pose(), controlGoal.get_disturbance().pose());
+    b2Transform observed =b2MulT(currentTask.get_disturbance().bf.pose, controlGoal.get_disturbance().bf.pose);
     b2Transform difference=expected-observed;
     EXPECT_LT(difference.p.Length(),0.001);
     EXPECT_LT(fabs(difference.q.GetAngle()),0.001);

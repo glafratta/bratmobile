@@ -266,8 +266,8 @@ void Configurator::adjust_goal_expectation(){
 		from_Di=currentTask.from_Di();
 		b2Transform goal_robotPOV= b2Mul(from_Di,task_controller->disturbance_to_goal()); //position of goal from the robot based on where it should be from Di
 		controlGoal.disturbance.bf.pose=goal_robotPOV;
-		debug::print_pose(controlGoal.disturbance.pose(), "goal after adjusting");
-		printf("distance after adjusting %f\n", controlGoal.disturbance.pose().p.Length());
+		debug::print_pose(controlGoal.disturbance.bf.pose, "goal after adjusting");
+		printf("distance after adjusting %f\n", controlGoal.disturbance.bf.pose.p.Length());
 	}
 
 }
