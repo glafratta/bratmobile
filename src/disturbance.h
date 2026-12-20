@@ -58,9 +58,6 @@ struct BodyFeatures{
 
     BodyFeatures(b2Transform _pose):pose(_pose){}
 
-    void setHalfLength(const float & f);
-
-    void setHalfWidth(const float & f);
 
     /**
     * Returns true if it matches the input body features

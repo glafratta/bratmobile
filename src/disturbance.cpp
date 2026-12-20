@@ -65,24 +65,6 @@ float Disturbance::getAngle(b2Transform t){ //gets the angle of an Disturbance w
         return angle;
     }
 
-void BodyFeatures::setHalfLength(const float & f){
-    if (f<MIN_BODY_DIMENSION){
-        halfLength=MIN_BODY_DIMENSION;
-    }
-    else{
-        halfLength=f;
-    }
-}
-
-void BodyFeatures::setHalfWidth(const float & f){
-    if (f<MIN_BODY_DIMENSION){
-        halfWidth=MIN_BODY_DIMENSION;
-    }
-    else{
-        halfWidth=f;
-    }
-}
-
 float BodyFeatures::width()const{
     return halfWidth*2;
 }
