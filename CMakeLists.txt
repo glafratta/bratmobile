@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 4.2)
 
 project(brat LANGUAGES CXX)
 
@@ -14,11 +14,9 @@ find_package(box2d REQUIRED)
 
 add_subdirectory(src "${CMAKE_CURRENT_BINARY_DIR}/src")
 
-option(BUILD_FASTDDS "Building FastDDS directory" ON)
+option(BUILD_FASTDDS "Building FastDDS directory" OFF)
 
 if(${CMAKE_SYSTEM_PROCESSOR} MATCHES "aarch64") # for Raspberry Pi
- # find_package(iir)
-#  pkg_check_modules(LIBCAMERA REQUIRED IMPORTED_TARGET libcamera)
   include_directories(${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/.. ${LIBCAMERA_INCLUDE_DIRS} ${OPENCV_INCLUDE_DIRS})
   include(GNUInstallDirs)
   add_executable(brat2_target custom_robot.h brat2_target.cpp)
@@ -45,9 +43,9 @@ else()
 	message("not building any executable")
 endif()
 
-if(BUILD_FASTDDS)
-  add_subdirectory(fastdds "${CMAKE_CURRENT_BINARY_DIR}/fastdds")
-endif()
+# if(BUILD_FASTDDS)
+#   add_subdirectory(fastdds "${CMAKE_CURRENT_BINARY_DIR}/fastdds")
+# endif()
 
 
 

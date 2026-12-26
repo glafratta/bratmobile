@@ -53,7 +53,6 @@ class Tracker{
      * @return b2Transform that the robot has moved by, can use for updating cognitive map and control
      */
     virtual TrackingResult track(const Task &t, const CoordinateContainer &pts, const std::vector <BodyFeatures> & objects)=0;
-    //void adjust_task(const vertexDescriptor&, TransitionSystem &, Task*, const b2Transform &);                
 
     /**
      * @brief Called every time a new task is created
@@ -131,9 +130,6 @@ class ClosedLoop_Tracker:public Tracker{
 
     ClosedLoop_Tracker(){}
 
-    // ClosedLoop_Tracker(Task * goal){
-	//     attention_window=sensor_box(Robot::get_vertices(),b2Transform_zero, goal->get_disturbance());
-    // }
 
     /**
     * @brief returns 2d transformation matrix between one scan and the next based on the displacement of disturbance Di for a task +

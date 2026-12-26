@@ -78,9 +78,6 @@ cv::Mat math::cv_affine_matrix33(const b2Transform & t){
 	cv::Point2f p(t.p.x, t.p.y);
 	double angle=double(t.q.GetAngle())*double(1/DEG_TO_RAD_K), scale=1.0; 
 	cv::Mat result=cv::getRotationMatrix2D(p, angle, scale);
-	// cv::Mat bottom_row=cv::Mat::zeros(1, 3, CV_32F);
-	// bottom_row.at<float>(1, 3)=1;
-	// result.push_back(bottom_row);
 	return result;
 	
 }
@@ -115,7 +112,6 @@ b2Transform math::solveAxB(const b2Transform& x, const b2Transform & B){ //
 	x_matrix.at<float>(2,1)=0;
 	x_matrix.at<float>(2,2)=1;
     cv::Mat x_inv_matrix=x_matrix.inv();
-	//cv::invertAffineTransform(x_matrix, x_inv_matrix);
     b2Transform x_inv= math::transform_2d(x_inv_matrix);
 	
 	return b2Mul(B, x_inv);

@@ -65,36 +65,43 @@ float Disturbance::getAngle(b2Transform t){ //gets the angle of an Disturbance w
         return angle;
     }
 
-// void Disturbance::setOrientation(float s, float c){
-//     b2Rot og;
-//     og.s=s;
-//     og.c=c;
-//     if (rotation_valid){
-//     b2Rot sup, comp, ver; //find most likely angle
-//         sup.s=-s;
-//         sup.c=c;
-//         comp.c=-c;
-//         comp.s=s;
-//         ver.s=-s;
-//         ver.c=-c;
-//         std::vector <b2Rot> rots={sup, comp, ver};
-//         for (b2Rot r:rots){
-//             if (fabs(r.GetAngle()-bf.pose.q.GetAngle())<fabs(og.GetAngle()-bf.pose.q.GetAngle())){
-//                 og=r;
-//             }
-//         }
-//     }
-//     bf.pose.q.s=og.s;
-//     bf.pose.q.c=og.c;
-//     rotation_valid=1;
-// }
+void BodyFeatures::setHalfLength(const float & f){
+    if (f<MIN_BODY_DIMENSION){
+        halfLength=MIN_BODY_DIMENSION;
+    }
+    else{
+        halfLength=f;
+    }
+}
 
+void BodyFeatures::setHalfWidth(const float & f){
+    if (f<MIN_BODY_DIMENSION){
+        halfWidth=MIN_BODY_DIMENSION;
+    }
+    else{
+        halfWidth=f;
+    }
+}
 
-// bool Disturbance::operator==(const Disturbance & d){
-//     bool _pose=bf.pose.p==d.bf.pose.p && bf.pose.q.GetAngle()==d.bf.pose.q.GetAngle();
-//     bool dim=halfLength()==d.bf.halfLength && halfWidth()==d.bf.halfWidth;
-//     bool aff=affordanceIndex==d.affordanceIndex;
-// }
+float BodyFeatures::width()const{
+    return halfWidth*2;
+}
+
+float BodyFeatures::length()const{
+    return halfLength*2;
+}
+
+float BodyFeatures::area()const{
+    return width()*length();
+}
+
+bool BodyFeatures::is_point()const{
+    return halfWidth==MIN_BODY_DIMENSION && halfLength==MIN_BODY_DIMENSION;
+}
+
+Bundle BodyFeatures::get_bundle(){
+    return Bundle(pose.p.x, pose.p.y, pose.q.GetAngle(), halfWidth, halfLength);
+}
 
 bool Disturbance::operator==(const Disturbance & d)const{
     bool _position=std::round(bf.pose.p.x*100)/100==std::round(d.bf.pose.p.x*100)/100 && std::round(bf.pose.p.y*100)/100==std::round(d.bf.pose.p.y*100)/100;
@@ -110,4 +117,106 @@ std::vector <b2Vec2> GetLocalPoints( std::vector <b2Vec2> pts, const b2Body * bo
 		result.push_back(body->GetLocalPoint(p));
 	}
 	return result;
+}
+
+Disturbance::Disturbance(AffordanceIndex i){
+    affordanceIndex = i;
+}
+
+Disturbance::Disturbance(AffordanceIndex i, b2Vec2 p){
+    affordanceIndex = i;
+    bf.pose.Set(p, 0);
+    valid =1;
+}    
+
+Disturbance::Disturbance(AffordanceIndex i, b2Vec2 p, float a){
+    affordanceIndex = i;
+    bf.pose.Set(p, a);
+    valid =1;
+}    
+
+Disturbance::Disturbance(BodyFeatures _bf): bf(_bf){
+    affordanceIndex=AVOID;
+} 
+
+Disturbance::Disturbance(b2Body* b){
+    bf.pose=b->GetTransform(); //global
+    b2Fixture * fixture =b->GetFixtureList();
+    bf.shape=(fixture->GetShape()->GetType());
+    valid=1;
+    if (bf.shape==b2Shape::e_polygon){
+        b2PolygonShape * poly=(b2PolygonShape*)fixture->GetShape();
+        std::vector <b2Vec2> local_vertices=arrayToVec(poly->m_vertices, poly->m_count);
+        CompareX compareX;
+        CompareY compareY;
+        float minx=(std::min_element(local_vertices.begin(), local_vertices.end(), compareX)).base()->x;
+        float miny=(std::min_element(local_vertices.begin(), local_vertices.end(), compareY)).base()->y;
+        float maxx=(std::max_element(local_vertices.begin(), local_vertices.end(), compareX)).base()->x;
+        float maxy=(std::max_element(local_vertices.begin(), local_vertices.end(), compareY)).base()->y;
+        bf.halfLength=(fabs(maxy-miny))/2; //local coordinates
+        bf.halfWidth=(fabs(maxx-minx))/2;
+    }
+    bf.attention=true;
+    affordanceIndex=1;
+}
+
+b2Vec2 Disturbance::getPosition()const{
+    return bf.pose.p;
+}
+
+bool Disturbance::isValid()const{
+    return valid;
+}
+
+float Disturbance::getAngle(b2Body* b){
+    return getAngle(b->GetTransform());
+}
+
+void Disturbance::setPosition(b2Vec2 pos){
+    bf.pose.p.Set(pos.x, pos.y);
+}
+
+void Disturbance::setPosition(float x, float y){
+    bf.pose.p.Set(x, y);
+}
+
+AffordanceIndex Disturbance::getAffIndex()const{
+    return affordanceIndex;
+}
+
+void Disturbance::set_affordance(AffordanceIndex a){
+    affordanceIndex=a;
+}
+
+void Disturbance::invalidate(){
+    valid =0;
+}
+
+void Disturbance::validate(){
+    valid=1;
+}
+
+b2Transform Disturbance::pose()const{
+    return bf.pose;
+}
+
+void Disturbance::setPose(b2Transform t){
+    bf.pose=t;
+}
+
+void Disturbance::setAsBox(float w, float l){
+    bf.halfLength=l;
+    bf.halfWidth=w;
+}
+
+BodyFeatures Disturbance::bodyFeatures()const{
+    return bf;
+}
+
+float Disturbance::halfLength(){
+    return bf.halfLength;
+}
+
+float Disturbance::halfWidth(){
+    return bf.halfWidth;
 }

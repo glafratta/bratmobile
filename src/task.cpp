@@ -54,6 +54,39 @@ void world_cleanup(b2World & _world){
 	}
 }
 
+void Task::Listener::BeginContact(b2Contact * contact) {
+	b2Fixture * fixtureA= contact->GetFixtureA();
+	b2Fixture * fixtureB= contact->GetFixtureB();
+	b2BodyUserData bodyData = fixtureA->GetBody()->GetUserData();
+	if (bodyData.pointer==ROBOT_FLAG) { //if fixtureA belongs to robot
+		b2Body * other = contact->GetFixtureB()->GetBody();
+		if (fixtureA->IsSensor()){
+			if (other->GetUserData().pointer==DISTURBANCE_FLAG){
+				d_ptr->validate();
+			}
+			return;
+		}
+		if (fixtureB->IsSensor()){
+			return;
+		}
+		collisions.push_back(other);
+	}
+	bodyData = fixtureB->GetBody()->GetUserData();
+	if (bodyData.pointer==ROBOT_FLAG) {//WAS IF BODYDATA.POINTER if fixtureB belongs to robot
+		b2Body * other = contact->GetFixtureA()->GetBody();
+		if (fixtureB->IsSensor()){
+			if (other->GetUserData().pointer==DISTURBANCE_FLAG){
+				d_ptr->validate();
+			}
+			return;
+		}
+		if (fixtureA->IsSensor()){
+			return;
+		}
+		collisions.push_back(other);
+		}       
+}
+
 
 simResult Task::bumping_that(b2World & _world, int iteration, b2Body * robot, float remaining){ //CLOSED LOOP CONTROL, og return simreult
 	simResult result=simResult(simResult::resultType::successful);
@@ -84,11 +117,8 @@ simResult Task::bumping_that(b2World & _world, int iteration, b2Body * robot, fl
 			disturbance.invalidate();
 		}
 		if (bool ended=checkEnded(robot->GetTransform(), direction, false, robot).ended; ended || out){ //out
-			//b2Transform expectNextStep=b2Mul(robot->GetTransform(), action.getTransform(1/HZ));
 			bool keep_going_out_x=(fabs(robot->GetTransform().p.x+instVelocity.x) >fabs(robot->GetTransform().p.x))&&out_x;
 			bool keep_going_out_y=(fabs(robot->GetTransform().p.y+instVelocity.y) >fabs(robot->GetTransform().p.y))&&out_y;
-			// bool keep_going_out_x=(fabs(expectNextStep.p.x) >fabs(robot->GetTransform().p.x))&&out_x;
-			// bool keep_going_out_y=(fabs(expectNextStep.p.y) >fabs(robot->GetTransform().p.y))&&out_y;
 
 			if (ended){
 				break;
@@ -123,60 +153,6 @@ simResult Task::bumping_that(b2World & _world, int iteration, b2Body * robot, fl
 	return result;
 
 }
-
-
-// void Task::Correct::operator()(Action & action, int step){
-// 	float tolerance = 0.1; //tolerance in radians/pi = just under 2 degrees degrees
-// 	if (action.getOmega()!=0){ //only check every 2 sec, og || motorstep<1
-// 		//printf("returning\n");
-// 		return;
-// 	}
-// 	//printf("error buffer sum = %f, i=%f\n", p(), get_i());
-// 	if (fabs(get_i())>tolerance){//& step>correction_rate
-// 		float p_correction= ((p()/bufferSize)*kp)/2; //do not increase one wheel speed too much
-// 		float i_correction= (get_i()*ki)/2; //do not increase one wheel speed too much
-// 		float d_correction= (get_d()*kd)/2; //do not increase one wheel speed too much
-// 			action.R -= p_correction+ i_correction; 
-// 		 	action.L+= p_correction+ i_correction;
-// 		if (action.L>1.0){
-// 		action.L=1.0;
-// 		}
-// 		if (action.R>1.0){
-// 			action.R=1;
-// 		}
-// 		if (action.L<(-1.0)){
-// 			action.L=-1;
-// 		}
-// 		if (action.R<(-1.0)){
-// 			action.R=-1;
-// 		}
-	
-// 	}
-// }
-
-// float Task::Correct::errorCalc(Action a, double x){
-// 	float result=0;
-// 	if (a.getOmega()!=0){
-// 		return result;
-// 	}
-// 	else{
-// 		return sin(a.getOmega())*MOTOR_CALLBACK-float(x); //-ve error if robot goes R, +ve error if goes L
-// 	}	
-
-// }
-
-
-// float Task::Correct::update(float e){
-// 	float p0=p();
-// 	p_buffer.erase(p_buffer.begin());
-// 	p_buffer.push_back(e);
-// 	float p1=p();
-// 	mf.buffer.erase(mf.buffer.begin());
-// 	mf.buffer.push_back(p1);
-// 	d=p1-p0;
-// 	i+=e;
-// 	return p1;
-// }
 
 
 Direction Task::H(Disturbance ob, Direction d, bool topDown){
@@ -275,10 +251,6 @@ EndedResult Task::checkEnded(b2Transform robotTransform, Direction dir,bool rela
 		}
 		else if (getAffIndex()==int(InnateAffordances::PURSUE)){
 			a = Angle(atan2(from_Di().p.y, from_Di().p.x));
-			//a = Angle(disturbance.getAngle(robotTransform));
-			// b2Transform robotFromDi=b2MulT(robotTransform, disturbance.pose());
-			// float _a=atan2(robotFromDi.p.y, robotFromDi.p.x);
-			// a = Angle(_a);
 			//local level if D
 			if (robot!=NULL){
 				std::vector <b2Vec2> local_vertices=GetLocalPoints(disturbance.vertices(), robot);
@@ -410,9 +382,6 @@ bool Task::endCriteria_met(Angle & a, Distance & d){
 			result= d<=endCriteria.distance && a<approxEndAngle; 
 			break;
 		default:
-			// Angle upper_limit(endCriteria.angle.get()+action.getTransform(LIDAR_SAMPLING_RATE/4).q.GetAngle());
-			// Angle lower_limit(endCriteria.angle.get()-action.getTransform(LIDAR_SAMPLING_RATE/4).q.GetAngle());
-
 			result= d>=endCriteria.distance && a>=endCriteria.angle; 
 			break;
 	}

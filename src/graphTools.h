@@ -133,13 +133,6 @@ struct State{
 	}
 
 
-
-	// float gamma(){
-	// 	Angle a(atan2(end_from_Dn().p.y, end_from_Dn().p.y));
-	// 	Distance d(end_from_Dn().p.Length());
-	// 	return getStanda
-	// }
-
 };
 
 
@@ -404,10 +397,6 @@ struct NotSelfEdge{
 
 	bool operator()(const edgeDescriptor & e) const {
 		bool not_self= e.m_source!=e.m_target && (*g)[e].step!=0  ; 
-		// if (e.m_source==e.m_target){
-		// 	auto def_kin =(*default_kinematics.find((*g)[e.m_target].direction)).second;
-
-		// }
 		return not_self;
 	}
 	private:
@@ -589,8 +578,6 @@ class StateMatcher{
 		MATCH_TYPE isMatch(const StateDifference &, const Threshold &, float endDistance=0); //endDistance=endpose
 
 		MATCH_TYPE isMatch(const State & s, const State& candidate, const  Threshold &, const State* src=NULL, StateDifference * _sd=NULL); //first state: state to find a match for, second state: candidate match
-
-		//std::pair<MATCH_TYPE, vertexDescriptor> match_vertex(TransitionSystem, vertexDescriptor, Direction, State, StateMatcher::MATCH_TYPE mt=StateMatcher::_TRUE); //find match amoung vertex out edges
 
 		float get_coefficient(const float &);
 	private:

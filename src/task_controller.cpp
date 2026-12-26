@@ -51,7 +51,6 @@ Task Wise_Controller::task_to_execute(const std::vector<vertexDescriptor>&p, con
 		return t;
 	}	
 	end_it--;
-	//b2Transform start_to_end= g[p[0]].start - g[p[end_it]].endPose;
 	b2Transform start_to_end= b2MulT(g[p[0]].start, g[p[end_it]].endPose);
 	if (Disturbance Dn= g[p[0]].Dn; Dn.getAffIndex()==AVOID && g[p[0]].direction==DEFAULT){
 		Dn.set_affordance(PURSUE);
@@ -85,13 +84,10 @@ Task Wise_Controller::task_to_execute(const std::vector<vertexDescriptor>&p, con
         disturbance_q=g[p[0]].Di; 	
     }
 	vertexDescriptor plan_end=p[p.size()-1];
-	// _D_to_goal=b2MulT(disturbance_q.pose() , g[plan_end].Di.pose()); //assumes that the last step in the plan reaches the goal
 	if (controlGoal.get_disturbance().getAffIndex()!=NONE){
 		_D_to_goal=b2MulT(disturbance_q.pose() , controlGoal.get_disturbance().pose()); //assumes that the last step in the plan reaches the goal
 	}
 	t.setMotorStep(motor_step(t.getAction(), start_to_end.p.Length()));
-	// printf("new disturbance x=%f \t y=%f \t %theta=%f\n", t.get_disturbance().pose().p.x, t.get_disturbance().pose().p.y, t.get_disturbance().pose().q.GetAngle() );
-	// printf("goal x=%f \t y=%f \t %theta=%f\n", g[plan_end].Di.pose().p.x, g[plan_end].Di.pose().p.y, g[plan_end].Di.pose().q.GetAngle() );
 	return t;
 
 }

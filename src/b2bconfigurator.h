@@ -43,19 +43,6 @@ protected:
      */
     bool closeVertex(std::set<vertexDescriptor> & closed, vertexDescriptor v) override;
 
-    //std::vector<Direction> partiallyExplorativeOptions(std::pair<bool, edgeDescriptor> ve) override;
-
-    // /**
-    //  * @brief Doesn't split the task, just returns the vertex of the task at hand; if Task fails or 
-    //  * it's currently executing, it returns the source vertex for the task aswell
-    //  * 
-    //  * @param v vertex of the task
-    //  * @param d direction of the task that are allowed to split (not used)
-    //  * @param src source of the task
-    //  * @return std::vector <vertexDescriptor> 
-    //  */
-    // std::vector <vertexDescriptor> splitTask(vertexDescriptor v, Direction d, vertexDescriptor src=TransitionSystem::null_vertex()) override;
-
 
     virtual float customSimulationStep(vertexDescriptor v=TransitionSystem::null_vertex());
 
@@ -91,7 +78,6 @@ protected:
 
     int minimumEdgesForClearvoyance(Direction direction);
 
-   // bool canGoToClearVoyance(const std::vector <edgeDescriptor> &oe, Direction direction);
     /**
      * @brief Uses clearvoyance to get the disturbance for a vertex if needed
      * 
@@ -103,8 +89,6 @@ protected:
      * @return Disturbance 
      */
     virtual Disturbance getDisturbance(TransitionSystem&g, vertexDescriptor v, b2World & world, const Direction & dir, const b2Transform& start) override;
-
-    //virtual std::vector <vertexDescriptor> task_vertices(vertexDescriptor v, std::pair<bool, edgeDescriptor>* ep=NULL);
 
     /**
      * @brief Looks at the frontier to unlock transitions from a vertex
@@ -120,9 +104,6 @@ protected:
         ExecutionInfo info=package_info();
         std::vector <Frontier> frontiers=frontierVertices(v, transitionSystem, info);
         if (frontiers.size()<2){ //only  explored
-           // result={DEFAULT, LEFT, RIGHT};
-            //erase_from_vector(result, transitionSystem[ve.second.m_target].direction);
-           // return result;
            result= predicate(v);
         }
         else if (frontiers.size()<4){ //left right explored
@@ -137,16 +118,6 @@ protected:
         }
         return result;
     }
-
-    //     /**
-    // *Combines edges K and jump function: represents possible transitions out of a state
-    // *@param v the vertex to which transitions are being assigned
-    // *@param d state direction (redundant)
-    // *@param src source vertex of state
-    // */
-    // virtual void transitionMatrix(vertexDescriptor v, Direction d, vertexDescriptor src)override; 
-
-    // virtual void removeExploredTransitions(vertexDescriptor v);
 
 /**
  * @brief Constructs transition system using a Box2D simulation combined with an A* graph
@@ -166,16 +137,6 @@ virtual simResult simulate(Task t, b2World & world, vertexDescriptor v0);
  */
 void applyTransitionMatrix(vertexDescriptor v0, Direction d, bool ended, vertexDescriptor src, std::vector<vertexDescriptor>& plan_prov);
 
-
-// /**
-//  * @brief Overload of makeRobot, uses a disturbance which may be the goal of the hindsight disturbance to make the sensor
-//  * 
-//  * @param t 
-//  * @param world 
-//  * @param focus disturbance focus of attention (used for making the sensor)
-//  * @return Robot 
-//  */
-// virtual Robot makeRobot( b2World & world, const b2Transform& start, const Disturbance & focus);
 /**
  * @brief Stores disturbance lookaheads for alternative DEFAULT tasks (where the disturbance is backpropagated)
  * 
