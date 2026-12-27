@@ -25,10 +25,10 @@ bool overlaps(b2Body * robot, const Disturbance *const disturbance){
 	if (sensor==NULL){
 		return true;
 	}
-	if (disturbance==NULL || disturbance->getAffIndex()!= AVOID ){
+	if (disturbance==NULL || disturbance->affordance!= AVOID ){
 		return true;
 	}
-	b2Transform robot_pose=robot->GetTransform(), d_pose= disturbance->pose();
+	b2Transform robot_pose=robot->GetTransform(), d_pose= disturbance->bf.pose;
 	b2PolygonShape d_shape;
 	d_shape.SetAsBox(disturbance->bf.halfWidth, disturbance->bf.halfLength, b2Vec2(0,0), 0);
 	return b2TestOverlap(sensor->GetShape(), 0, &d_shape, 0,robot_pose, d_pose);
@@ -39,7 +39,7 @@ bool overlaps(const b2PolygonShape& box, const Disturbance * const d, const b2Tr
 	if (!box.m_radius || NULL==d ){
 		return result;
 	}
-	if (d->getAffIndex()!=AVOID){
+	if (d->affordance!=AVOID){
 		return result;
 	}
 	b2PolygonShape d_shape;
@@ -62,7 +62,7 @@ void Task::Listener::BeginContact(b2Contact * contact) {
 		b2Body * other = contact->GetFixtureB()->GetBody();
 		if (fixtureA->IsSensor()){
 			if (other->GetUserData().pointer==DISTURBANCE_FLAG){
-				d_ptr->validate();
+				d_ptr->valid = true;
 			}
 			return;
 		}
@@ -76,7 +76,7 @@ void Task::Listener::BeginContact(b2Contact * contact) {
 		b2Body * other = contact->GetFixtureA()->GetBody();
 		if (fixtureB->IsSensor()){
 			if (other->GetUserData().pointer==DISTURBANCE_FLAG){
-				d_ptr->validate();
+				d_ptr->valid = true;
 			}
 			return;
 		}
@@ -114,7 +114,7 @@ simResult Task::bumping_that(b2World & _world, int iteration, b2Body * robot, fl
 		bool out_y= fabs(robot->GetTransform().p.y)>=(BOX2DRANGE-0.001);
 		bool out=(out_x || out_y ), overlap=overlaps(robot, &disturbance);
 		if (!overlap){
-			disturbance.invalidate();
+			disturbance.valid=false;
 		}
 		if (bool ended=checkEnded(robot->GetTransform(), direction, false, robot).ended; ended || out){ //out
 			bool keep_going_out_x=(fabs(robot->GetTransform().p.x+instVelocity.x) >fabs(robot->GetTransform().p.x))&&out_x;
@@ -156,8 +156,8 @@ simResult Task::bumping_that(b2World & _world, int iteration, b2Body * robot, fl
 
 
 Direction Task::H(Disturbance ob, Direction d, bool topDown){
-	if (ob.isValid()){
-        if (ob.getAffIndex()==int(InnateAffordances::AVOID)){ //REACTIVE BEHAVIOUR
+	if (ob.valid){
+        if (ob.affordance==int(InnateAffordances::AVOID)){ //REACTIVE BEHAVIOUR
             if (d == Direction::DEFAULT & !topDown){ //REACTIVE BEHAVIOUR
                 if (ob.getAngle(start)<0){//angle formed with robot at last safe pose
                     d= Direction::LEFT; //go left
@@ -172,7 +172,7 @@ Direction Task::H(Disturbance ob, Direction d, bool topDown){
                 }
             }
         }
-		else if (ob.getAffIndex()==int(InnateAffordances::PURSUE)){
+		else if (ob.affordance==int(InnateAffordances::PURSUE)){
 			if (d == Direction::DEFAULT & !topDown){ //REACTIVE BEHAVIOUR
                 if (ob.getAngle(start)<-.1){//angle formed with robot at last safe pose
                     d= Direction::RIGHT; //go left
@@ -189,7 +189,7 @@ Direction Task::H(Disturbance ob, Direction d, bool topDown){
 
 
 void Task::setEndCriteria(const Angle& angle, const Distance &distance){
-	switch(disturbance.getAffIndex()){
+	switch(disturbance.affordance){
 		case PURSUE:{
 			endCriteria.angle=Angle(0);
 			endCriteria.distance = Distance(0+DISTANCE_ERROR_TOLERANCE);
@@ -232,24 +232,24 @@ EndedResult Task::checkEnded(b2Transform robotTransform, Direction dir,bool rela
 	if (round(distance.Length()*100)/100>=BOX2DRANGE){ //if length reached or turn
 		r.ended =true;
 	}
-	if (disturbance.isValid()){
+	if (disturbance.valid){
 		//this shoudl be replaced by (d orientation == orientation+-PI/2), no robot position at alll
-		b2Vec2 v = disturbance.getPosition() - robotTransform.p; //distance between disturbance and robot
+		b2Vec2 v = disturbance.bf.pose.p - robotTransform.p; //distance between disturbance and robot
 		d= Distance(v.Length());
 		if (action.getOmega()!=0){
 			a =Angle(robotTransform.q.GetAngle());	
 			if (isTurnFinished(robotTransform, dir)){
-				if (disturbance.getAffIndex()==AVOID){
-					disturbance.invalidate();
+				if (disturbance.affordance==AVOID){
+					disturbance.valid=false;
 				}
 				r.ended = 1;
 			}
 		}
-		else if (getAffIndex()== int(InnateAffordances::NONE)){
+		else if (getAffordance()== int(InnateAffordances::NONE)){
 			a =Angle(robotTransform.q.GetAngle());		
 			r.ended = true;
 		}
-		else if (getAffIndex()==int(InnateAffordances::PURSUE)){
+		else if (getAffordance()==int(InnateAffordances::PURSUE)){
 			a = Angle(atan2(from_Di().p.y, from_Di().p.x));
 			//local level if D
 			if (robot!=NULL){
@@ -271,7 +271,7 @@ EndedResult Task::checkEnded(b2Transform robotTransform, Direction dir,bool rela
 		float angleL = this_start.q.GetAngle()+endCriteria.angle.get(), angleR = this_start.q.GetAngle()-endCriteria.angle.get();
 		r.ended = (robotTransform.q.GetAngle()>=angleL || robotTransform.q.GetAngle()<=angleR);	
 		}
-		else if (dir==DEFAULT && getAffIndex()==AVOID){
+		else if (dir==DEFAULT && getAffordance()==AVOID){
 			r.ended=true;
 		}
 	} 
@@ -300,19 +300,19 @@ bool Task::checkEnded(const b2PolygonShape &box , const b2Transform& robot_pose,
 		printf("no box!\n");
 		return false;
 	}
-	if (dist_obs->getAffIndex()==NONE && direction==DEFAULT){
+	if (dist_obs->affordance==NONE && direction==DEFAULT){
 		if (start.p.Length()>=BOX2DRANGE){
 			printf("far af\n");
 			result=true;
 		}
 	}
-	else if (dist_obs->getAffIndex()==PURSUE){ // && direction==DEFAULT
+	else if (dist_obs->affordance==PURSUE){ // && direction==DEFAULT
 		b2Transform fromDi=from_Di(&b2Transform_zero);
 		Angle a(atan(fromDi.p.y/fromDi.p.x));
 		Distance d(fromDi.p.x);
 		result=endCriteria_met(a, d);
 	}
-	else if (dist_obs->getAffIndex()==AVOID ){ //|| action.getOmega()!=0
+	else if (dist_obs->affordance==AVOID ){ //|| action.getOmega()!=0
 		if (box.m_radius==0 || action.getOmega()!=0){ //means that there is no goal 
 			b2Transform fromDi_start=from_Di(&b2Transform_zero, dist_obs); //transform at start of task
 			b2Transform fromDi_now=from_Di(&b2Transform_zero); 
@@ -347,18 +347,18 @@ b2Transform Task::from_Di(const  b2Transform* custom_start, Disturbance * d_obs)
 	else{
 		d=d_obs;
 	}
-    if (d->getAffIndex()==NONE){
+    if (d->affordance==NONE){
 		return b2Transform_inf;
 	}
     if (NULL!=custom_start){
         _start=*custom_start;
     }
-	return b2MulT(_start, d->pose());
+	return b2MulT(_start, d->bf.pose);
 }
 
 EndCriteria Task::getEndCriteria(const Disturbance &d){
 	EndCriteria result;
-	switch(disturbance.getAffIndex()){
+	switch(disturbance.affordance){
 	case PURSUE:{
 		result.angle=Angle(0);
 		result.distance = Distance(0+DISTANCE_ERROR_TOLERANCE);
@@ -390,7 +390,7 @@ bool Task::endCriteria_met(Angle & a, Distance & d){
 
 bool Task::isTurnFinished(const b2Transform & robotTransform, Direction dir){
 	float safeAngle=SAFE_ANGLE;
-	if (getAffIndex()==AVOID){
+	if (getAffordance()==AVOID){
 		safeAngle=endCriteria.angle.get();
 	}				
 	float angleL = start.q.GetAngle()+safeAngle, angleR = start.q.GetAngle()-safeAngle;

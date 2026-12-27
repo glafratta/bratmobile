@@ -52,8 +52,8 @@ Task Wise_Controller::task_to_execute(const std::vector<vertexDescriptor>&p, con
 	}	
 	end_it--;
 	b2Transform start_to_end= b2MulT(g[p[0]].start, g[p[end_it]].endPose);
-	if (Disturbance Dn= g[p[0]].Dn; Dn.getAffIndex()==AVOID && g[p[0]].direction==DEFAULT){
-		Dn.set_affordance(PURSUE);
+	if (Disturbance Dn= g[p[0]].Dn; Dn.affordance==AVOID && g[p[0]].direction==DEFAULT){
+		Dn.affordance=PURSUE;
 		t=Task(Dn, g[p[0]].direction, b2Transform_zero, true);
 		float distance = g[p[end_it]].end_from_Dn().p.Length();
 		t.setEndCriteria(Distance(distance)); //set task to get within a certain distance from an object (as planned) and then terminate
@@ -70,7 +70,7 @@ Task Wise_Controller::task_to_execute(const std::vector<vertexDescriptor>&p, con
             Di.bf.pose=g[p[0]].start_from_Di(); //set disturbance where it is EXPECTED to be (to generate error signal)
 		}
 		t=Task(Di, g[p[0]].direction, b2Transform_zero, true);
-		if (Di.getAffIndex()==PURSUE ){
+		if (Di.affordance==PURSUE ){
 			if (g[p[0]].isTurning()){
 				Angle angle(atan(g[p[0]].end_from_Di().p.y/ g[p[0]].end_from_Di().p.x));
 				t.setEndCriteria(angle);
@@ -84,8 +84,8 @@ Task Wise_Controller::task_to_execute(const std::vector<vertexDescriptor>&p, con
         disturbance_q=g[p[0]].Di; 	
     }
 	vertexDescriptor plan_end=p[p.size()-1];
-	if (controlGoal.get_disturbance().getAffIndex()!=NONE){
-		_D_to_goal=b2MulT(disturbance_q.pose() , controlGoal.get_disturbance().pose()); //assumes that the last step in the plan reaches the goal
+	if (controlGoal.get_disturbance().affordance!=NONE){
+		_D_to_goal=b2MulT(disturbance_q.bf.pose , controlGoal.get_disturbance().bf.pose); //assumes that the last step in the plan reaches the goal
 	}
 	t.setMotorStep(motor_step(t.getAction(), start_to_end.p.Length()));
 	return t;
@@ -95,7 +95,7 @@ Task Wise_Controller::task_to_execute(const std::vector<vertexDescriptor>&p, con
 
 Task Reactive_Controller::next_task( Task currentTask, const Task & controlGoal, const TransitionSystem & g, std::vector <vertexDescriptor> & current_vertices, std::vector<vertexDescriptor> & plan){
 	vertexDescriptor currentVertex=get_current_vertex(current_vertices);
-	if (g[currentVertex].Dn.isValid()){
+	if (g[currentVertex].Dn.valid){
 		printf("avoid!");
 		currentTask= Task(g[currentVertex].Dn, DEFAULT); //reactive
 	}

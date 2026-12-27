@@ -60,14 +60,14 @@ int B2BConfigurator::minimumEdgesForClearvoyance(Direction direction){
 
 Disturbance B2BConfigurator::getDisturbance(TransitionSystem&g,vertexDescriptor v, b2World & world, const Direction& dir, const b2Transform& start){
 	b2Transform invmul=b2help::InvMul(start,g[v].endPose);
-	if (!g[v].Dn.isValid() ){
+	if (!g[v].Dn.valid ){
 		std::vector <edgeDescriptor> in=inEdges(v);
 		std::vector <edgeDescriptor> out=gt::outEdges(g, v, UNDEFINED);
 		std::pair <bool,edgeDescriptor> visited= gt::visitedEdge(in,g, v);	
 		Disturbance CVDi=clearvoyance.query(v);
 		bool notClearVoyance=visitedEdgeCount(out)<minimumEdgesForClearvoyance(g[v].direction);
 		if ((visited.first)||out.empty()){ //if edges have not been expanded OR if they were expanded in previous iteration
-			if (g[v].Di.isValid() && g[v].Di.getAffIndex()==AVOID && (g[v].direction!=dir || (g[v].isTurning() && isTurning(dir)))){ //if Di is valid and not the same direction as the vertex || (g[v].isTurning() && isTurning(dir))
+			if (g[v].Di.valid && g[v].Di.affordance==AVOID && (g[v].direction!=dir || (g[v].isTurning() && isTurning(dir)))){ //if Di is valid and not the same direction as the vertex || (g[v].isTurning() && isTurning(dir))
 				Disturbance Di= g[v].Di;
 				if (attentionWindowOverlaps(Di, g[v], world, controlGoal.get_disturbance())){
 					Di.bf.pose=b2Mul(invmul, Di.bf.pose); //DISTURBANCE FORWARD PROP
@@ -83,7 +83,7 @@ Disturbance B2BConfigurator::getDisturbance(TransitionSystem&g,vertexDescriptor 
 			//check if Di was eliminated
 			return controlGoal.get_disturbance();
 		} 
-		else if ( CVDi.isValid()){ //if the configurator made a mental note to remmeber a disturbance
+		else if ( CVDi.valid){ //if the configurator made a mental note to remmeber a disturbance
 			CVDi.bf.pose= b2Mul(invmul, CVDi.bf.pose); //DISTURBANCE BACK-AND-ACROSS PROP
 			return CVDi;
 		} 
@@ -107,8 +107,8 @@ simResult B2BConfigurator::simulate(Task  t, b2World & w, vertexDescriptor v){ /
 	simResult result;
 	float remaining=remainingSimulationTime();
 	Disturbance focus=controlGoal.get_disturbance();
-	if (Disturbance maybeFocus=clearvoyance.query(v); maybeFocus.isValid()){//&& isTurning(t.get_direction())==transitionSystem[v].isTurning()
-		maybeFocus.set_affordance(PURSUE);
+	if (Disturbance maybeFocus=clearvoyance.query(v); maybeFocus.valid){//&& isTurning(t.get_direction())==transitionSystem[v].isTurning()
+		maybeFocus.affordance = PURSUE;
 		focus=maybeFocus;
 		maybeFocus.bf.attention=true;
 		worldBuilder->makeBody(w, maybeFocus.bf); //add hindsight disturbance to the world even if it doesn't overlap with the task scope
@@ -141,7 +141,7 @@ void B2BConfigurator::addOptionsInHindsight(vertexDescriptor v, vertexDescriptor
 
 bool B2BConfigurator::ClearVoyance::add(vertexDescriptor v, const Disturbance &d){
 	bool result=false;
-	if (d.getAffIndex()==NONE){
+	if (d.affordance==NONE){
 		return result;
 	}
 	auto vIt=std::find_if(lookaheads.begin(), lookaheads.end(), [&](const DisturbanceLookahead & dl){return dl.source==v;});

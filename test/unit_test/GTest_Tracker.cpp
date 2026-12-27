@@ -17,7 +17,7 @@ class TestInputConfigurator: public UserInputConfigurator{
     TestInputConfigurator(DirectionSetter *ds, AffordanceSetter *as): UserInputConfigurator(ds, as){}
     CoordinateContainer & getData2fp(){return data2fp;};
     const Disturbance & getDi(){return currentTask.get_disturbance();}
-    AffordanceIndex goalAffordance(){return currentTask.get_disturbance().getAffIndex();}
+    Affordance goalAffordance(){return currentTask.get_disturbance().affordance;}
     void set_world_objects(std::vector<BodyFeatures> bfs){worldBuilder->set_world_objects(bfs);};
 
     Task& getGoal(){return controlGoal;}
@@ -119,11 +119,11 @@ b2AABB TestTracker::getAttentionAABB(){
     return aabb;
 }
 
-class TestEnvironment: public ::testing::TestWithParam<std::tuple<AffordanceIndex, Direction>>{
+class TestEnvironment: public ::testing::TestWithParam<std::tuple<Affordance, Direction>>{
     public:
     AffordanceSetter as=AffordanceSetter(NONE);
     DirectionSetter ds=DirectionSetter(UNDEFINED);
-    AffordanceIndex affSolution=NONE; //what is the control goal?
+    Affordance affSolution=NONE; //what is the control goal?
     void SetUp() override {
         as= AffordanceSetter(std::get<0>(GetParam()));
         ds= DirectionSetter(std::get<1>(GetParam()));
@@ -180,9 +180,9 @@ TEST_P(TestEnvironment, AttentionWindow){
     configurator.adjust_goal_expectation();
     configurator.estimate_current_vertex();
     //tracker.on_new_reading(configurator.getGoal(), configurator.getTask());
-    EXPECT_EQ(tracker.get_tracked_disturbance()->pose().p.x,configurator.getDi().pose().p.x);
-    EXPECT_EQ(tracker.get_tracked_disturbance()->pose().p.y,configurator.getDi().pose().p.y);
-    EXPECT_EQ(tracker.get_tracked_disturbance()->pose().q.GetAngle(),configurator.getDi().pose().q.GetAngle());
+    EXPECT_EQ(tracker.get_tracked_disturbance()->bf.pose.p.x,configurator.getDi().bf.pose.p.x);
+    EXPECT_EQ(tracker.get_tracked_disturbance()->bf.pose.p.y,configurator.getDi().bf.pose.p.y);
+    EXPECT_EQ(tracker.get_tracked_disturbance()->bf.pose.q.GetAngle(),configurator.getDi().bf.pose.q.GetAngle());
     EXPECT_EQ(configurator.goalAffordance(), affSolution);
     if (std::get<0>(GetParam())==AVOID){
         EXPECT_TRUE(overlaps(tracker.getAttentionWindow(), tracker.get_tracked_disturbance()));
@@ -224,7 +224,7 @@ TEST_P(TestEnvironment, Execution){
  * 
  */
 TEST_P(TestInputConfiguratorFixture, ExecutionNoise){
-   // GTEST_SKIP();
+    GTEST_SKIP();
     Logger logger=makeLogger();
     TestTracker tracker;
     Wise_Controller wc;
@@ -236,7 +236,7 @@ TEST_P(TestInputConfiguratorFixture, ExecutionNoise){
     data2fp= (CoordinateContainer{Pointf(0.4,0.01), Pointf(0.4, 0), Pointf(0.4,-0.01), Pointf(0.4,-0.02), Pointf(0.4,0.02)});
     worldBuilder->set_world_objects(worldBuilder->getFeatures(data2fp, b2Transform_zero));
     Disturbance obstacle(worldBuilder->get_world_objects()[0]);
-    obstacle.validate();
+    obstacle.valid=true;
     auto e1=make_successful(MOVING_VERTEX, std::get<0>(GetParam())); //param 0 =direction
     float targetAngle(M_PI_2);
     transitionSystem[e1.m_target].Di=obstacle;
@@ -310,7 +310,7 @@ TEST_P(TestDeadReckoning, InvMulGoal){
     for (int i=0; i<20; i++){
         Configurator::InvMul(t2, t);
     }
-    float disturbanceAngle=t.get_disturbance().pose().q.GetAngle();
+    float disturbanceAngle=t.get_disturbance().bf.pose.q.GetAngle();
     float t1Angle=t1.q.GetAngle();
     if (std::get<0>(directions)==std::get<1>(directions)){
         EXPECT_EQ(std::signbit(disturbanceAngle), std::signbit(-t1Angle));

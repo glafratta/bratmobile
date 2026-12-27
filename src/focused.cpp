@@ -40,12 +40,12 @@ float FocusedConfigurator::customSimulationStep(vertexDescriptor v){
 
 Disturbance FocusedConfigurator::getDisturbance(TransitionSystem&g,vertexDescriptor v, b2World & world, const Direction& dir, const b2Transform& start){
 	b2Transform invmul=b2help::InvMul(start,g[v].endPose);
-	if (!g[v].Dn.isValid() ){
+	if (!g[v].Dn.valid ){
 		std::vector <edgeDescriptor> in=inEdges(v);
 		std::vector <edgeDescriptor> out=gt::outEdges(g, v, UNDEFINED);
 		std::pair <bool,edgeDescriptor> visited= gt::visitedEdge(in,g, v);
 		if (visited.first ||out.empty()){
-			if (g[v].Di.isValid() && g[v].Di.getAffIndex()==AVOID && (g[v].direction!=dir || (g[v].isTurning() && isTurning(dir)))){ //if Di is valid and not the same direction as the vertex
+			if (g[v].Di.valid && g[v].Di.affordance==AVOID && (g[v].direction!=dir || (g[v].isTurning() && isTurning(dir)))){ //if Di is valid and not the same direction as the vertex
 				Disturbance Di= g[v].Di;
 				if (std::pair <bool, edgeDescriptor> visitedDefault=gt::visitedEdge(gt::outEdges(g, v, DEFAULT), g, v); visitedDefault.first && (g[v].isTurning() && isTurning(dir))){
 					if (visitedDefault.first && g[visitedDefault.second.m_target].outcome==simResult::crashed){
@@ -275,7 +275,7 @@ bool FocusedConfigurator::propagateD(vertexDescriptor v1, vertexDescriptor v0){
 		return false;
 	}
 	bool same_Di=transitionSystem[v0].Di==transitionSystem[v1].Di;
-	if (((canPropagate(v0)&& same_Di && (transitionSystem[v0].Dn.getAffIndex()==NONE|| !transitionSystem[v0].filled)))){
+	if (((canPropagate(v0)&& same_Di && (transitionSystem[v0].Dn.affordance==NONE|| !transitionSystem[v0].filled)))){
  			transitionSystem[v0].Dn = transitionSystem[v1].Dn; //was target
  	}
 	bool canReassign=canReassignOutcome(v0);
@@ -355,7 +355,7 @@ void FocusedConfigurator::transitionMatrix(vertexDescriptor v, Direction d, vert
 			auto defaultVisited=gt::visitedEdge(gt::outEdges(transitionSystem, v, DEFAULT), transitionSystem, currentVertex);
 			if (!defaultVisited.first){ //used to be just the inside of this statement
 				transitionSystem[v].options = {DEFAULT};
-				if ((src==currentVertex && controlGoal.getAffIndex()==PURSUE && SignedVectorLength(controlGoal.get_disturbance().pose().p)<0) ){
+				if ((src==currentVertex && controlGoal.getAffordance()==PURSUE && SignedVectorLength(controlGoal.get_disturbance().bf.pose.p)<0) ){
 					transitionSystem[v].options.push_back(d);
 				}
 			}
@@ -536,7 +536,7 @@ VertexMatch FocusedConfigurator::hardMatch(State s, Direction dir, StateMatcher:
 VertexMatch FocusedConfigurator::findMatch(State s, Direction dir, StateMatcher::MATCH_TYPE match_type, StateDifference * _sd, vertexDescriptor src){
 	if (s.start==b2Transform_zero && s.direction==currentTask.get_direction() && //s.Di==transitionSystem[currentVertex].Di && 
 		!hasPlanFinished()&&	
-		s.Dn.getAffIndex()==transitionSystem[currentVertex].Dn.getAffIndex()){ //if the state to be matched is the current one, return it
+		s.Dn.affordance==transitionSystem[currentVertex].Dn.affordance){ //if the state to be matched is the current one, return it
 		return VertexMatch(StateMatcher::_TRUE, currentVertex);
 	}
 	return hardMatch(s, dir, match_type, _sd);
@@ -725,8 +725,8 @@ bool FocusedConfigurator::isPreviousState(const State & s, const State & candida
 		matcher->match_equal(match, StateMatcher::DN_SHAPE))){
 			return false;
 	}
-	if (!(s.Di.getAffIndex()==candidate.Di.getAffIndex()&& //probably not needed but just in case
-		s.Dn.getAffIndex()==candidate.Dn.getAffIndex())){
+	if (!(s.Di.affordance==candidate.Di.affordance&& //probably not needed but just in case
+		s.Dn.affordance==candidate.Dn.affordance)){
 			return false;
 	}
 	bool Dn=false, Di=false;//likey to be previous state in the same task based on Dn/Di
@@ -734,7 +734,7 @@ bool FocusedConfigurator::isPreviousState(const State & s, const State & candida
 	if (s.end_from_Dn().p.Length()<=candidate.end_from_Dn().p.Length()){
 		Dn=true;
 	}
-	if (s.Di.getAffIndex()==PURSUE){
+	if (s.Di.affordance==PURSUE){
 		Di=s.end_from_Di().p.Length()<=candidate.end_from_Di().p.Length();
 	}
 	else{

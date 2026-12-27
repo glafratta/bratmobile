@@ -100,8 +100,8 @@ simResult Configurator::simulate(Task  t, b2World & w){ //State& state, State sr
 
 float Configurator::remainingSimulationTime(const Task *const t){
 	float distance=BOX2DRANGE;
-	if (controlGoal.disturbance.isValid()){
-		distance= controlGoal.disturbance.getPosition().Length();
+	if (controlGoal.disturbance.valid){
+		distance= controlGoal.disturbance.bf.pose.p.Length();
 	}
 	return distance/controlGoal.action.getLinearSpeed();
 
@@ -201,7 +201,7 @@ void Configurator::estimate_current_vertex(){
 	float sum=10000;
 	StateMatcher matcher;
 	for (vertexDescriptor & v:current_vertices){
-		if ((transitionSystem[task_start].Dn.getAffIndex()==AVOID && currentTask.disturbance.getAffIndex()==PURSUE)){
+		if ((transitionSystem[task_start].Dn.affordance==AVOID && currentTask.disturbance.affordance==PURSUE)){
 			v_from_D=transitionSystem[v].start_from_Dn();
 		}
 		else{
@@ -247,7 +247,7 @@ void Configurator::update_graph(TransitionSystem&g, const TrackingResult & tr){
 		char goal[40];
 		sprintf(goal, "/tmp/goal%04i.txt", iteration);
 		FILE * goalFile=fopen(goal, "w");
-		fprintf(goalFile, "%0.3f\t%0.3f\n", controlGoal.disturbance.getPosition().x, controlGoal.disturbance.getPosition().y);
+		fprintf(goalFile, "%0.3f\t%0.3f\n", controlGoal.disturbance.bf.pose.p.x, controlGoal.disturbance.bf.pose.p.y);
 		fclose(goalFile);
 	}
 		if (!tracker){
@@ -261,13 +261,13 @@ void Configurator::update_graph(TransitionSystem&g, const TrackingResult & tr){
 
 
 void Configurator::adjust_goal_expectation(){
-	if (controlGoal.getAffIndex()==PURSUE && !m_plan.empty()&&task_controller->get_disturbance().getAffIndex()!=NONE){
+	if (controlGoal.getAffordance()==PURSUE && !m_plan.empty()&&task_controller->get_disturbance().affordance!=NONE){
 		b2Transform from_Di=b2Transform_zero;
 		from_Di=currentTask.from_Di();
 		b2Transform goal_robotPOV= b2Mul(from_Di,task_controller->disturbance_to_goal()); //position of goal from the robot based on where it should be from Di
 		controlGoal.disturbance.bf.pose=goal_robotPOV;
-		debug::print_pose(controlGoal.disturbance.pose(), "goal after adjusting");
-		printf("distance after adjusting %f\n", controlGoal.disturbance.pose().p.Length());
+		debug::print_pose(controlGoal.disturbance.bf.pose, "goal after adjusting");
+		printf("distance after adjusting %f\n", controlGoal.disturbance.bf.pose.p.Length());
 	}
 
 }

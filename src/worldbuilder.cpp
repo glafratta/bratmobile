@@ -231,7 +231,7 @@ std::vector <BodyFeatures> WorldBuilder::getFeatures(const CoordinateContainer &
         pointer_to_track=&points_to_track;
     }
     bool has_D=false;
-    if (disturbance.getAffIndex()==AVOID && d==DEFAULT){
+    if (disturbance.affordance==AVOID && d==DEFAULT){
         std::vector <b2Vec2> d_vertices=disturbance.vertices();
         for (b2Vec2 &v: d_vertices){
             v=v-start.p; //get distance of each vertex of disturbance from start of task
@@ -255,10 +255,10 @@ std::vector <BodyFeatures> WorldBuilder::getFeatures(const CoordinateContainer &
 bool WorldBuilder::checkDisturbance(Pointf p, bool& obStillThere, Task * curr, float range){
     bool result=0;
 	if (NULL!=curr){ //
-        if (!curr->get_disturbance().isValid()){
+        if (!curr->get_disturbance().valid){
             return result;
         }
-        cv::Rect2f rect(curr->get_disturbance().getPosition().x-range, curr->get_disturbance().getPosition().y+range, range*2, range*2);
+        cv::Rect2f rect(curr->get_disturbance().bf.pose.p.x-range, curr->get_disturbance().bf.pose.p.y+range, range*2, range*2);
 		if (p.inside(rect)){
 			obStillThere =1;
             result =1;
@@ -275,8 +275,8 @@ b2Vec2 averagePoint(const CoordinateContainer & c, Disturbance & d, float rad = 
     }
     centroid.x/=c.size();
     centroid.y/=c.size();
-    result = d.getPosition()- centroid;
-    d.setPosition(centroid);
+    result = d.bf.pose.p- centroid;
+    d.bf.pose.p = centroid;
     return result;
 }
 
@@ -306,7 +306,7 @@ b2Fixture * WorldBuilder::get_chassis(b2Body * r){
 
 b2AABB WorldBuilder::makeRobotSensor(b2Body* const robotBody, const Disturbance & focus)const{
 	b2AABB result;
-    if (!focus.isValid()){
+    if (!focus.valid){
         return result;
     }
 	b2PolygonShape * poly_robo=(b2PolygonShape*)robotBody->GetFixtureList()->GetShape();

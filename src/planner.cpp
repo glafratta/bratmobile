@@ -35,12 +35,6 @@ void HorizonStarPlanner::path2add2(std::vector<std::vector<vertexDescriptor>>::r
 			}
 			else if (edge.second && path_end_rit.base()!=path->rbegin().base()){  //if there is an edge with the end of current path
 				bool found=0; 
-				// for (auto _p=paths.rbegin(); _p!=paths.rend(); _p++ ){ // see if theres a path with this beginning and end
-				// 	if (std::vector <vertexDescriptor>(path->begin(), path_end_rit.base())==*_p){
-				// 		path=_p; //switch to this path
-				// 		found=1;
-				// 	}
-				// }
 				struct HasStartStop{
 					vertexDescriptor start=TransitionSystem::null_vertex(), stop=TransitionSystem::null_vertex();
 					HasStartStop(vertexDescriptor _start, vertexDescriptor _stop):start(_start), stop(_stop){}
@@ -102,7 +96,7 @@ std::vector <Frontier> frontierVertices(vertexDescriptor v, TransitionSystem& g,
 	std::pair<edgeDescriptor, bool> ep=boost::edge(MOVING_VERTEX, v, g); 
 	vertexDescriptor v0=v, v1=v, v0_exp;
 	//do{
-		if ((info.overarchingGoal().get_disturbance().getPosition()-g[v].endPose.p).Length() >= DISTANCE_ERROR_TOLERANCE){
+		if ((info.overarchingGoal().get_disturbance().bf.pose.p-g[v].endPose.p).Length() >= DISTANCE_ERROR_TOLERANCE){
 			auto es=boost::out_edges(v, g);
 			for (auto ei=es.first; ei!=es.second; ei++){
 			std::vector <vertexDescriptor>connecting;
@@ -236,7 +230,7 @@ std::vector <vertexDescriptor> HorizonStarPlanner::plan( TransitionSystem g, ver
 			goal=path_end;
 		}
 	}while(!priorityQueue.empty() && (path_end!=goal && !(_finished)));
-	if (_finished || info.overarchingGoal().getAffIndex()==NONE){
+	if (_finished || info.overarchingGoal().getAffordance()==NONE){
 		return best_path(paths, goal, info.currentVertex(), info.currentTask().get_change(), g);
 	}
 	if (!_finished){

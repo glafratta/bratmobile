@@ -27,7 +27,7 @@ TEST_P(LinearTransformationTest, rotateTransform){
 TEST_F(ConfiguratorTest, SimVsCalc){
     Disturbance d(AVOID, b2Vec2(0.5, 0));
     Task task(d,LEFT);
-    world_objects().emplace(world_objects().begin(), d.bodyFeatures());
+    world_objects().emplace(world_objects().begin(), d.bf);
     b2World world(b2Vec2(0, 0));
     Robot robot(&world);
     simResult result=task.bumping_that(world, 1, robot.body());

@@ -52,8 +52,8 @@ std::pair <bool, BodyFeatures> bounding_rotated_box(std::vector <cv::Point2f>nb)
     }
     cv::RotatedRect rotated_rect = cv::minAreaRect(nb);
     if (rotated_rect.size.width>rotated_rect.size.height){
-        result.second.setHalfLength(rotated_rect.size.width/2); //NVM THIS ///THEY ARE SWAPPED IN OPENCV DO NOT TOUCH
-        result.second.setHalfWidth(rotated_rect.size.height/2);
+        result.second.halfLength =std::max(rotated_rect.size.width/2, MIN_BODY_DIMENSION); //NVM THIS ///THEY ARE SWAPPED IN OPENCV DO NOT TOUCH
+        result.second.halfWidth = std::max(rotated_rect.size.height/2, MIN_BODY_DIMENSION);
         if (rotated_rect.angle>90){
             rotated_rect.angle-=90;
         }
@@ -62,9 +62,9 @@ std::pair <bool, BodyFeatures> bounding_rotated_box(std::vector <cv::Point2f>nb)
         }
     }
     else{
-        result.second.setHalfLength(rotated_rect.size.height/2); //NVM THIS ///THEY ARE SWAPPED IN OPENCV DO NOT TOUCH
-        result.second.setHalfWidth(rotated_rect.size.width/2);
-    }
+        result.second.halfLength = std::max(rotated_rect.size.height/2, MIN_BODY_DIMENSION); //NVM THIS ///THEY ARE SWAPPED IN OPENCV DO NOT TOUCH
+        result.second.halfWidth =std::max(rotated_rect.size.width/2, MIN_BODY_DIMENSION);
+    }        
     result.second.pose.p=b2Vec2(rotated_rect.center.x, rotated_rect.center.y);
     float angle_rad=rotated_rect.angle*DEG_TO_RAD_K;
     result.second.pose.q.Set(angle_rad);

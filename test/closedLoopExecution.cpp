@@ -9,7 +9,7 @@ int main(int argc, char** argv) {
 	MotorCallback controlInterface;
     AffordanceSetter as;
     DirectionSetter ds;
-    std::cout<<as.getAffIndex()<<", "<<ds.getDirection()<<std::endl;
+    std::cout<<as.affordance<<", "<<ds.getDirection()<<std::endl;
     UserInputConfigurator configurator(&ds, &as);
     b2Vec2 goalPos(1,0);
     Disturbance goal(PURSUE, goalPos);

@@ -10,7 +10,7 @@
 #include <opencv2/video/tracking.hpp> //kalman filter
 
 
-typedef unsigned int AffordanceIndex; //was thinking of this being a character but doesn't have to be maybe enum is fine
+typedef unsigned int Affordance;
 
 
 
@@ -58,9 +58,6 @@ struct BodyFeatures{
 
     BodyFeatures(b2Transform _pose):pose(_pose){}
 
-    void setHalfLength(const float & f);
-
-    void setHalfWidth(const float & f);
 
     /**
     * Returns true if it matches the input body features
@@ -70,8 +67,14 @@ struct BodyFeatures{
     */
     bool match(const BodyFeatures&, Bundle * bundle=NULL, b2Transform t=b2Transform_zero)const;
 
+    /**
+     * @brief Returns DOUBLE the half width
+     */
     float width()const;
 
+    /**
+     * @brief Returns DOUBLE the half length
+     */
     float length()const;
 
     float area()const;
@@ -88,17 +91,15 @@ struct BodyFeatures{
 
 struct Disturbance{ 
 
-    AffordanceIndex affordanceIndex = NONE; //not using the enum because in the future we might want to add more affordances
+    Affordance affordance = NONE; //not using the enum because in the future we might want to add more affordances
     bool valid= 0;
     bool rotation_valid=0;    
     BodyFeatures bf=BodyFeatures(b2Transform(b2Vec2(10000, 10000), b2Rot(M_PI)));
 
     Disturbance(){};
-    Disturbance(AffordanceIndex i);
-    
-    Disturbance(AffordanceIndex i, b2Vec2 p);
-
-    Disturbance(AffordanceIndex i, b2Vec2 p, float a);
+    Disturbance(Affordance i);
+        
+    Disturbance(Affordance i, b2Vec2 p, float a=0.0f);
 
     Disturbance(BodyFeatures _bf);
 
@@ -108,38 +109,9 @@ struct Disturbance{
 
     float getAngle(b2Body* b);
 
-    void setPosition(b2Vec2 pos);
-    
-    void setPosition(float x, float y);
-
-    b2Vec2 getPosition()const;
-
-    bool isValid()const;
-
-    AffordanceIndex getAffIndex()const;
-
-    void set_affordance(AffordanceIndex a);
-
-    void invalidate();
-
-    void validate();
-
-    b2Transform pose()const;
-
-    void setPose(b2Transform t);
-
     void setAsBox(float w, float l);
 
-    BodyFeatures bodyFeatures()const;
-
-
-    float halfLength();
-
-    float halfWidth();
-
     std::vector <b2Vec2> vertices()const; //global vertices
-
-   // bool operator==(const Disturbance & d);
 
     bool operator==(const Disturbance & d)const;
 
@@ -150,7 +122,6 @@ struct simResult{
     enum resultType {successful =0, crashed =1, safeForNow=2}; //successful =0, crashed =1, safeForNow=2
     resultType resultCode= resultType::successful;
     Disturbance collision;
-    //bool valid = 0;
     b2Transform endPose = b2Transform(b2Vec2(0.0, 0.0), b2Rot(0));
     int step=0;
 
@@ -158,11 +129,9 @@ struct simResult{
     simResult(){}
 
     simResult(resultType code): resultCode(code){
-     //   valid =1;
     }
 
     simResult(resultType code, Disturbance obst): resultCode(code), collision(obst){
-       // valid =1;
     }
 };
 

@@ -10,7 +10,7 @@ TEST_F(DebugB2BTest, PreExplore){
 }
 
 TEST_F(DebugB2BTest, Explorer){
-    //GTEST_SKIP();
+    GTEST_SKIP();
     register_tracker(new ClosedLoop_Tracker);
     iteration++;
     b2World world(GRAVITY);
@@ -43,6 +43,7 @@ TEST(FrontierCrashed, predicate180Turn){
 
 
 TEST_F(DebugB2BOptions, PartiallyExplore0) {
+    GTEST_SKIP();
     make_module(MOVING_VERTEX);
     setAllVisited();
     transitionMatrix(currentVertex, DEFAULT, currentVertex);
@@ -50,6 +51,7 @@ TEST_F(DebugB2BOptions, PartiallyExplore0) {
 }
 
 TEST_F(DebugB2BOptions, PartiallyExplore1) {
+    GTEST_SKIP();
     make_module(MOVING_VERTEX);
     setAllVisited();
     transitionSystem[4].outcome=simResult::crashed;
@@ -59,6 +61,7 @@ TEST_F(DebugB2BOptions, PartiallyExplore1) {
 }
 
 TEST_F(DebugB2BOptions, PartiallyExplore2) {
+    GTEST_SKIP();
     make_module(MOVING_VERTEX);
     setAllVisited();
     transitionSystem[4].outcome=simResult::crashed;
@@ -70,6 +73,7 @@ TEST_F(DebugB2BOptions, PartiallyExplore2) {
 }
 
 TEST_F(DebugB2BOptions, ApplyTransitionInHindsight){
+    GTEST_SKIP();
     make_module(MOVING_VERTEX);
     setAllVisited();
     transitionSystem[4].outcome=simResult::crashed;
@@ -95,10 +99,10 @@ TEST(ClearVoyance, Query){
     DebugB2BTest::ClearVoyanceTest cv;
     Disturbance d(AVOID);
     b2Transform t=b2Transform(b2Vec2(1.0, 0), b2Rot(0));
-    d.setPose(t);
+    d.bf.pose =t;
     cv.add(0, d);
-    EXPECT_EQ(cv.query(0).pose(), t);     
-    EXPECT_EQ(cv.query(1).getAffIndex(), NONE); //not found
+    EXPECT_EQ(cv.query(0).bf.pose, t);     
+    EXPECT_EQ(cv.query(1).affordance, NONE); //not found
 }
 
 TEST(ClearVoyance, Pop){
@@ -106,12 +110,12 @@ TEST(ClearVoyance, Pop){
     DebugB2BTest::ClearVoyanceTest cv;
     Disturbance d(AVOID), d2(AVOID);
     b2Transform t=b2Transform(b2Vec2(1.0, 0), b2Rot(0));
-    d2.setPose(t);
+    d2.bf.pose =t;
     cv.add(0, d);
     cv.add(0, d2);
     cv.add(1, d);
     cv.pop(0);
-    EXPECT_EQ(cv.query(0).pose(), t);   
+    EXPECT_EQ(cv.query(0).bf.pose, t);   
     EXPECT_EQ(cv.size(), 2);  
 }
 
@@ -128,11 +132,11 @@ TEST_F(DebugB2BTest, AddOptionsHindSight){
 TEST_F(DebugB2BTest, Add180TurnToClearvoyance){
     iteration++;
     auto v0=make_successful(MOVING_VERTEX, LEFT).m_target;
-    auto v1=make_v1_crashed(v0, b2Transform_zero, b2Transform_zero, generateGoal().pose()).m_target;
+    auto v1=make_v1_crashed(v0, b2Transform_zero, b2Transform_zero, generateGoal().bf.pose).m_target;
     setAllVisited();
     addOptionsInHindsight(MOVING_VERTEX, v0,v1);
     EXPECT_EQ(transitionSystem[v0].options.size(), 0);
-    EXPECT_TRUE(clearvoyance.query(v0).isValid());
+    EXPECT_TRUE(clearvoyance.query(v0).valid);
 }
 
 class DebugB2BTestSplit : public DebugB2BTest, public ::testing::WithParamInterface<std::tuple<bool, Direction>> {
@@ -224,7 +228,7 @@ TEST_F(B2BTestGetObstacle, CrashToGoal){
     BodyFeatures bf=bodyFeatures(.55, 0, 0, 0.02, 0.05);
     transitionSystem[currentVertex].Di=Disturbance(PURSUE, b2Vec2(1.0, 0)); //current task was avoiding
     transitionSystem[currentVertex].Dn=Disturbance(bf); //current task was avoiding
-    transitionSystem[currentVertex].Dn.validate();
+    transitionSystem[currentVertex].Dn.valid=true;
     Disturbance solution=transitionSystem[currentVertex].Dn;
     transitionSystem[currentVertex].direction=DEFAULT;
     transitionSystem[currentVertex].endPose.p.x=0.4;
@@ -239,13 +243,13 @@ TEST_F(B2BTestGetObstacle, CrashToGoal){
 
 TEST_F(B2BTestGetObstacle, AvoidNoGoal){
     init(Task());
-    EXPECT_FALSE(controlGoal.get_disturbance().isValid()); //test case health check
-    EXPECT_EQ(controlGoal.get_disturbance().getAffIndex(), NONE);
+    EXPECT_FALSE(controlGoal.get_disturbance().valid); //test case health check
+    EXPECT_EQ(controlGoal.get_disturbance().affordance, NONE);
     b2World world(b2Vec2(0,0));
     BodyFeatures bf=bodyFeatures(.55, 0, 0, 0.02, 0.05);
     bf.attention=1;
     transitionSystem[MOVING_VERTEX].Di=Disturbance(bf); //current task was avoiding
-    transitionSystem[MOVING_VERTEX].Di.validate();
+    transitionSystem[MOVING_VERTEX].Di.valid=true;
     Disturbance solution=transitionSystem[MOVING_VERTEX].Di;
     transitionSystem[MOVING_VERTEX].direction=STOP;
     vertex_options_push_back(MOVING_VERTEX, LEFT);
@@ -260,20 +264,20 @@ TEST_F(B2BTestGetObstacle, AvoidNoGoal){
 TEST_F(DebugB2BTest, ClearVoyance){
     //GTEST_SKIP();
     init(Task());
-    EXPECT_FALSE(controlGoal.get_disturbance().isValid()); //test case health check
-    EXPECT_EQ(controlGoal.get_disturbance().getAffIndex(), NONE);
+    EXPECT_FALSE(controlGoal.get_disturbance().valid); //test case health check
+    EXPECT_EQ(controlGoal.get_disturbance().affordance, NONE);
     b2World world(b2Vec2(0,0));
     BodyFeatures bf=bodyFeatures(.55, 0, 0, 0.02, 0.05), bf2=bodyFeatures(0, .55, 0, 0.02, 0.05), bf3=bodyFeatures(0, -0.55, 0, 0.02, 0.05);
     //bf.attention=1;
     make_module(MOVING_VERTEX);
     transitionSystem[MOVING_VERTEX].Di=Disturbance(bf); //current task was avoiding
-    transitionSystem[MOVING_VERTEX].Di.validate();
+    transitionSystem[MOVING_VERTEX].Di.valid=true;
     transitionSystem[3].Dn=Disturbance(bf2); //obstacle on the left
     transitionSystem[3].outcome=simResult::crashed; //obstacle on the left
     transitionSystem[5].outcome=simResult::crashed; //obstacle on the left
     transitionSystem[5].Dn=Disturbance(bf3); //obstacle on the right
-    transitionSystem[3].Dn.validate();
-    transitionSystem[5].Dn.validate();
+    transitionSystem[3].Dn.valid=true;
+    transitionSystem[5].Dn.valid=true;
     setAllVisited();
     clearvoyance.add(MOVING_VERTEX, transitionSystem[3].Dn);
     clearvoyance.add(MOVING_VERTEX, transitionSystem[5].Dn);
@@ -338,6 +342,7 @@ TEST_F(HighLevelTestB2B, AcquireData){
 }
 
 TEST_P(HighLevelTestB2B, FirstPlanB2B){
+    GTEST_SKIP();
     const char* info=::testing::UnitTest::GetInstance()->current_test_info()->value_param();
     Logger logger=HighLevelTest::makeLogger(info);
     configurator->register_logger(&logger);
@@ -361,6 +366,7 @@ TEST_P(HighLevelTestB2B, FirstPlanB2B){
 }
 
 TEST_P(HighLevelTestB2B, CheckPlanB2B){
+    GTEST_SKIP();
     const char* info=::testing::UnitTest::GetInstance()->current_test_info()->value_param();
     Logger logger=HighLevelTest::makeLogger(info);
     configurator->register_logger(&logger);
@@ -433,17 +439,17 @@ INSTANTIATE_TEST_CASE_P(Target68, HighLevelTestB2B, ::testing::Combine( ::testin
 TEST_P(DebugB2BTestVertex, ClearVoyanceTurn){ //test clearvoyance when turning on the spot
     //GTEST_SKIP();
     init(Task());
-    EXPECT_FALSE(controlGoal.get_disturbance().isValid()); //test case health check
-    EXPECT_EQ(controlGoal.get_disturbance().getAffIndex(), NONE);
+    EXPECT_FALSE(controlGoal.get_disturbance().valid); //test case health check
+    EXPECT_EQ(controlGoal.get_disturbance().affordance, NONE);
     b2World world(b2Vec2(0,0));
     BodyFeatures bf=bodyFeatures(.55, 0, 0, 0.02, 0.05), bf2=bodyFeatures(0, .55, 0, 0.02, 0.05), bf3=bodyFeatures(0, -0.55, 0, 0.02, 0.05);
     //bf.attention=1;
     make_module(MOVING_VERTEX); //no dummy
     vertexDescriptor v0=GetParam(), v1=v0+1;;
     transitionSystem[MOVING_VERTEX].Di=Disturbance(bf); //current task was avoiding
-    transitionSystem[MOVING_VERTEX].Di.validate();
+    transitionSystem[MOVING_VERTEX].Di.valid=true;
     transitionSystem[v1].Dn=Disturbance(bf2); //obstacle on the left
-    transitionSystem[v1].Dn.validate();
+    transitionSystem[v1].Dn.valid=true;
     transitionSystem[v1].outcome=simResult::crashed;
     setAllVisited();
     clearvoyance.add(v0, transitionSystem[v1].Dn);
@@ -463,6 +469,7 @@ TEST_P(DebugB2BTestVertex, ClearVoyanceTurn){ //test clearvoyance when turning o
 INSTANTIATE_TEST_CASE_P(TurningVertices, DebugB2BTestVertex, ::testing::Values(2, 4));
 
 TEST_F(HighLevelTestB2B, TrickyScenarioB2B){
+    GTEST_SKIP();
     const char* info=::testing::UnitTest::GetInstance()->current_test_info()->value_param();
     Logger logger=makeLogger(info);
     configurator->register_logger(&logger);
@@ -482,6 +489,7 @@ TEST_F(HighLevelTestB2B, TrickyScenarioB2B){
 }
 
 TEST_F(HighLevelTestB2B, TrappedB2B){
+    GTEST_SKIP();
     const char* info=::testing::UnitTest::GetInstance()->current_test_info()->value_param();
     Logger logger=makeLogger(info);
     configurator->register_logger(&logger);

@@ -84,7 +84,7 @@ TEST_P(TaskTestEndCriteria, TaskHasFixedEndCriteria){
     CLTrackerTest tracker;
     tracker.set_tracked_disturbance(disturbance);
     math::MulT(-(action.getTransform(LIDAR_SAMPLING_RATE)), disturbance);
-    Pointf point(disturbance.getPosition().x, disturbance.getPosition().y);
+    Pointf point(disturbance.bf.pose.p.x, disturbance.bf.pose.p.y);
     CoordinateContainer data2fp={point};
     tracker.track(*this, data2fp, objects);
     EXPECT_TRUE(ec==endCriteria);
@@ -174,9 +174,9 @@ TEST_P(TaskTestTermination, TerminateEarly){
     WorldBuilder wb;
     BodyFeatures bf(bfPose);
     disturbance=Disturbance(bf);
-    affordance=disturbance.getAffIndex();
-    EXPECT_EQ(disturbance.getAffIndex(), AVOID);
-    disturbance.validate();
+    affordance=disturbance.affordance;
+    EXPECT_EQ(disturbance.affordance, AVOID);
+    disturbance.valid=true;
     bf.attention=true;
     wb.set_world_objects({bf});
     wb.buildWorld(world, start, direction);

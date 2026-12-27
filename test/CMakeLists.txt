@@ -10,9 +10,6 @@ find_package(PkgConfig)
 
 find_package(Threads)
 
-find_package(fastcdr REQUIRED)
-
-
 include(CTest)
 
 if(${CMAKE_SYSTEM_PROCESSOR} MATCHES "aarch64") # for Raspberry Pi

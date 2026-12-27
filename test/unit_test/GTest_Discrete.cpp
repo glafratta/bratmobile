@@ -148,13 +148,13 @@ TEST_P(DiscretePropagateTest, Propagate) {
     propagateD(v2, v1);
     if (GetParam()==DEFAULT){
         EXPECT_EQ(transitionSystem[v1].outcome, simResult::safeForNow);
-        EXPECT_TRUE(transitionSystem[v1].Dn.getAffIndex()==AVOID);
-        EXPECT_TRUE(transitionSystem[currentVertex].Dn.getAffIndex()==AVOID);
+        EXPECT_TRUE(transitionSystem[v1].Dn.affordance==AVOID);
+        EXPECT_TRUE(transitionSystem[currentVertex].Dn.affordance==AVOID);
     }
     else{
         EXPECT_NE(transitionSystem[v1].outcome, simResult::safeForNow);
-        EXPECT_FALSE(transitionSystem[v1].Dn.getAffIndex()==AVOID);
-        EXPECT_FALSE(transitionSystem[currentVertex].Dn.getAffIndex()==AVOID);
+        EXPECT_FALSE(transitionSystem[v1].Dn.affordance==AVOID);
+        EXPECT_FALSE(transitionSystem[currentVertex].Dn.affordance==AVOID);
     }
 }
 

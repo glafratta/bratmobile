@@ -7,7 +7,7 @@ TrackingResult Tracker::get_transform(const Task &t, const CoordinateContainer &
         result.displacement= t.getAction().getTransform(LIDAR_SAMPLING_RATE);
     }
     result.observed_disturbance=t.get_disturbance();
-    result.observed_disturbance.setPose(b2help::InvMul(result.displacement, t.get_disturbance().pose()));
+    result.observed_disturbance.bf.pose = b2help::InvMul(result.displacement, t.get_disturbance().bf.pose);
     return result;
 }
 
@@ -39,14 +39,14 @@ TrackingResult ClosedLoop_Tracker::track(const Task &t, const CoordinateContaine
 
 cv::Rect2f ClosedLoop_Tracker::real_world_focus(const Task * t){
     std::vector <cv::Point2f> vertices;
-    if (t->get_disturbance().getAffIndex()==NONE){
+    if (t->get_disturbance().affordance==NONE){
         return cv::Rect2f(0, 0, 0, 0);
     }
     cv::Point2f bl; //bottom left (documentation CV says top left but not true)
     float max_dimension=std::max(t->get_disturbance().bf.width(), t->get_disturbance().bf.length());
     max_dimension+=0.02;    
-    bl.x=t->get_disturbance().pose().p.x-(max_dimension/2);
-    bl.y=t->get_disturbance().pose().p.y-(max_dimension/2);
+    bl.x=t->get_disturbance().bf.pose.p.x-(max_dimension/2);
+    bl.y=t->get_disturbance().bf.pose.p.y-(max_dimension/2);
     cv::Rect2f focus(bl.x, bl.y, max_dimension, max_dimension);
     return focus; //upright bounding rectangle: increases area represented
 }
@@ -54,8 +54,8 @@ cv::Rect2f ClosedLoop_Tracker::real_world_focus(const Task * t){
 
 TrackingResult ClosedLoop_Tracker::get_transform(const Task & t, const CoordinateContainer & pts, const std::vector <BodyFeatures> & objects){
     TrackingResult result=Tracker::get_transform(t, pts, objects);
-    if (t.get_disturbance().getAffIndex()==NONE || t.get_disturbance().bf.is_point()|| (t.getAction().getLWheelSpeed()==0 && t.getAction().getRWheelSpeed()==0)){
-        if (t.get_disturbance().getAffIndex()==NONE){
+    if (t.get_disturbance().affordance==NONE || t.get_disturbance().bf.is_point()|| (t.getAction().getLWheelSpeed()==0 && t.getAction().getRWheelSpeed()==0)){
+        if (t.get_disturbance().affordance==NONE){
             std::cerr<<"no disturbance!"<<std::endl;    
         }
         if (t.get_disturbance().bf.is_point()){
@@ -66,19 +66,19 @@ TrackingResult ClosedLoop_Tracker::get_transform(const Task & t, const Coordinat
         }
         return result;
     }
-    auto new_d_it =find_disturbance(objects.cbegin(), objects.cend(), result.observed_disturbance.bodyFeatures(), t.getAction().getTransform(LIDAR_SAMPLING_RATE));
+    auto new_d_it =find_disturbance(objects.cbegin(), objects.cend(), result.observed_disturbance.bf, t.getAction().getTransform(LIDAR_SAMPLING_RATE));
     if (new_d_it==objects.end()){
         printf("not found!");
-        result.observed_disturbance.set_affordance(NONE); //this will tell the task that D is null, so it can end!
+        result.observed_disturbance.affordance =NONE; //this will tell the task that D is null, so it can end!
         return result;
     }
     if ((*new_d_it).is_point()){
         throw std::invalid_argument("for some reason it's tiny!");    
     }
     result.observed_disturbance=*new_d_it;
-    correctAngle(result.observed_disturbance.bf, t.get_disturbance().bodyFeatures());
-    calc_transform(result.displacement, result.observed_disturbance.pose(), t.get_disturbance().pose());
-    //result.displacement = b2MulT(t.get_disturbance().pose(), result.observed_disturbance.pose());
+    correctAngle(result.observed_disturbance.bf, t.get_disturbance().bf);
+    calc_transform(result.displacement, result.observed_disturbance.bf.pose, t.get_disturbance().bf.pose);
+    //result.displacement = b2MulT(t.get_disturbance().bf.pose, result.observed_disturbance.bf.pose);
     result.displacement=-result.displacement;
     return result;
 }
@@ -150,7 +150,7 @@ float ClosedLoop_Tracker::window_area(){
 void ClosedLoop_Tracker::makeAttentionWindow(const Task &goal, const Task & currentTask){
     float area=0;
     Disturbance goalD=goal.get_disturbance();
-    if (currentTask.get_disturbance().getAffIndex()==PURSUE && goal.get_disturbance().getAffIndex()){
+    if (currentTask.get_disturbance().affordance==PURSUE && goal.get_disturbance().affordance){
         goalD=Disturbance();
     }
     try{
