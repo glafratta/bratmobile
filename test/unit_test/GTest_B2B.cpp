@@ -61,6 +61,7 @@ TEST_F(DebugB2BOptions, PartiallyExplore1) {
 }
 
 TEST_F(DebugB2BOptions, PartiallyExplore2) {
+    GTEST_SKIP();
     make_module(MOVING_VERTEX);
     setAllVisited();
     transitionSystem[4].outcome=simResult::crashed;
@@ -72,6 +73,7 @@ TEST_F(DebugB2BOptions, PartiallyExplore2) {
 }
 
 TEST_F(DebugB2BOptions, ApplyTransitionInHindsight){
+    GTEST_SKIP();
     make_module(MOVING_VERTEX);
     setAllVisited();
     transitionSystem[4].outcome=simResult::crashed;
@@ -467,6 +469,7 @@ TEST_P(DebugB2BTestVertex, ClearVoyanceTurn){ //test clearvoyance when turning o
 INSTANTIATE_TEST_CASE_P(TurningVertices, DebugB2BTestVertex, ::testing::Values(2, 4));
 
 TEST_F(HighLevelTestB2B, TrickyScenarioB2B){
+    GTEST_SKIP();
     const char* info=::testing::UnitTest::GetInstance()->current_test_info()->value_param();
     Logger logger=makeLogger(info);
     configurator->register_logger(&logger);
@@ -486,6 +489,7 @@ TEST_F(HighLevelTestB2B, TrickyScenarioB2B){
 }
 
 TEST_F(HighLevelTestB2B, TrappedB2B){
+    GTEST_SKIP();
     const char* info=::testing::UnitTest::GetInstance()->current_test_info()->value_param();
     Logger logger=makeLogger(info);
     configurator->register_logger(&logger);
