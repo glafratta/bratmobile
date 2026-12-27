@@ -67,8 +67,14 @@ struct BodyFeatures{
     */
     bool match(const BodyFeatures&, Bundle * bundle=NULL, b2Transform t=b2Transform_zero)const;
 
+    /**
+     * @brief Returns DOUBLE the half width
+     */
     float width()const;
 
+    /**
+     * @brief Returns DOUBLE the half length
+     */
     float length()const;
 
     float area()const;
