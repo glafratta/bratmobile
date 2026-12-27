@@ -37,10 +37,7 @@ jobs:
           cd ../bratmobile
       - name : Build
         shell: bash
-        run : |
-          cmake .
-          make
-          sudo make install
+        run : sh build.sh
       - name : Test    
         timeout-minutes: 5
         run: |
