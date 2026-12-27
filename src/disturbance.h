@@ -10,7 +10,7 @@
 #include <opencv2/video/tracking.hpp> //kalman filter
 
 
-typedef unsigned int Affordance; //was thinking of this being a character but doesn't have to be maybe enum is fine
+typedef unsigned int Affordance;
 
 
 
