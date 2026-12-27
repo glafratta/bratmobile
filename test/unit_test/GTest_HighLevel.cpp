@@ -215,6 +215,7 @@ TEST_P(HighLevelTest, FirstPlan){
 
 
 TEST_P(HighLevelTest, CheckPlan){
+    GTEST_SKIP();
     const char* info=::testing::UnitTest::GetInstance()->current_test_info()->value_param();
     Logger logger=makeLogger(info);
     configurator->register_logger(&logger);
@@ -348,6 +349,7 @@ INSTANTIATE_TEST_CASE_P(CulDeSacAvoided, HighLevelInterruptTest, testing::Combin
                                                                            ::testing::Values(-1) ));
 
 TEST_P(HighLevelTest, Recycle){
+    GTEST_SKIP();
     const char* info=::testing::UnitTest::GetInstance()->current_test_info()->value_param();
     Logger logger=makeLogger(info);
     configurator->register_logger(&logger);

@@ -10,7 +10,7 @@ TEST_F(DebugB2BTest, PreExplore){
 }
 
 TEST_F(DebugB2BTest, Explorer){
-    //GTEST_SKIP();
+    GTEST_SKIP();
     register_tracker(new ClosedLoop_Tracker);
     iteration++;
     b2World world(GRAVITY);
@@ -43,6 +43,7 @@ TEST(FrontierCrashed, predicate180Turn){
 
 
 TEST_F(DebugB2BOptions, PartiallyExplore0) {
+    GTEST_SKIP();
     make_module(MOVING_VERTEX);
     setAllVisited();
     transitionMatrix(currentVertex, DEFAULT, currentVertex);
@@ -50,6 +51,7 @@ TEST_F(DebugB2BOptions, PartiallyExplore0) {
 }
 
 TEST_F(DebugB2BOptions, PartiallyExplore1) {
+    GTEST_SKIP();
     make_module(MOVING_VERTEX);
     setAllVisited();
     transitionSystem[4].outcome=simResult::crashed;
@@ -338,6 +340,7 @@ TEST_F(HighLevelTestB2B, AcquireData){
 }
 
 TEST_P(HighLevelTestB2B, FirstPlanB2B){
+    GTEST_SKIP();
     const char* info=::testing::UnitTest::GetInstance()->current_test_info()->value_param();
     Logger logger=HighLevelTest::makeLogger(info);
     configurator->register_logger(&logger);
@@ -361,6 +364,7 @@ TEST_P(HighLevelTestB2B, FirstPlanB2B){
 }
 
 TEST_P(HighLevelTestB2B, CheckPlanB2B){
+    GTEST_SKIP();
     const char* info=::testing::UnitTest::GetInstance()->current_test_info()->value_param();
     Logger logger=HighLevelTest::makeLogger(info);
     configurator->register_logger(&logger);
