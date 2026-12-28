@@ -281,28 +281,28 @@ b2Vec2 averagePoint(const CoordinateContainer & c, Disturbance & d, float rad = 
 }
 
 
-b2Body * WorldBuilder::get_robot(b2World * world){
-    for (b2Body * b=world->GetBodyList();b; b=b->GetNext()){
-        if (b->GetUserData().pointer==ROBOT_FLAG){
-            return b;
-        }
-    }
-    return NULL;
+// b2Body * WorldBuilder::get_robot(b2World * world){
+//     for (b2Body * b=world->GetBodyList();b; b=b->GetNext()){
+//         if (b->GetUserData().pointer==ROBOT_FLAG){
+//             return b;
+//         }
+//     }
+//     return NULL;
 
-}
+// }
 
-b2Fixture * WorldBuilder::get_chassis(b2Body * r){
-    if (r->GetUserData().pointer!=ROBOT_FLAG){
-        return NULL;
-    }
-    for (b2Fixture * f=r->GetFixtureList(); f; f=f->GetNext()){
-        if (!f->IsSensor()){
-            return f;
-        }
-    }
-    return NULL;
+// b2Fixture * WorldBuilder::get_chassis(b2Body * r){
+//     if (r->GetUserData().pointer!=ROBOT_FLAG){
+//         return NULL;
+//     }
+//     for (b2Fixture * f=r->GetFixtureList(); f; f=f->GetNext()){
+//         if (!f->IsSensor()){
+//             return f;
+//         }
+//     }
+//     return NULL;
 
-}
+// }
 
 b2AABB WorldBuilder::makeRobotSensor(b2Body* const robotBody, const Disturbance & focus)const{
 	b2AABB result;

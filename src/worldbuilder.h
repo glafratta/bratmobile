@@ -122,9 +122,9 @@ class WorldBuilder{
         iteration+=i;
     }
 
-    b2Body * get_robot(b2World *);
+    // b2Body * get_robot(b2World *);
 
-    b2Fixture * get_chassis(b2Body *);
+    // b2Fixture * get_chassis(b2Body *);
 
     /**
      * @brief Makes the robot attention window, i.e. a distal sensor which is comprised between the extremes of the robot body and the disturbance

@@ -8,6 +8,9 @@ file(GLOB SRC "*.cpp")
 #set(HEAD disturbance.h threshold.h configurator.h robot.h task.h graphTools.h const.h measurement.h worldbuilder.h sensor.h debug.h brat_math.h planner.h control_interface.h)
 file(GLOB HEAD "*.h")
 
+set(PUB_HEAD disturbance.h threshold.h configurator.h task.h graphTools.h const.h measurement.h worldbuilder.h sensor.h debug.h brat_math.h planner.h control_interface.h)
+
+
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 set(CMAKE_CXX_FLAGS_DEBUG "-g -O0")
@@ -31,7 +34,7 @@ else()
 	message("BOX2D NOT INSTALLED")
 endif()
 set_target_properties(brat PROPERTIES POSITION_INDEPENDENT_CODE TRUE 
-PUBLIC_HEADER "${HEAD}")
+PUBLIC_HEADER "${PUB_HEAD}")
 
 install(TARGETS brat 
 	EXPORT brat-targets 
