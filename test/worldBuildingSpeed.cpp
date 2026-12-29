@@ -1,5 +1,72 @@
 #include "attentive.h"
 
+
+/**
+ * ALTERNATIVE WORLDBUILDERS
+ */
+
+/**
+ * @brief Each point is an object but each time the world is built, only the points in the way of the task are constructed
+ */
+class WorldPointBuilder: public WorldBuilder{
+    protected:
+    virtual std::vector <BodyFeatures> getFeatures(const CoordinateContainer & current, b2Transform start, CLUSTERING clustering)override{
+        std::vector <BodyFeatures> features;
+        for (const auto & p: current){
+            features.push_back(BodyFeatures(b2Transform(b2Vec2(p.x, p.y), b2Rot(0))));
+        }
+        return features;
+    }
+};
+
+/**
+ * @brief Builds all points for each task 
+ * 
+ */
+class EverythingBuilder: public virtual WorldPointBuilder{
+    protected:
+    virtual void buildWorld(b2World & w, b2Transform start, Direction d, Disturbance disturbance, float halfWindowWidth, CLUSTERING clustering, Task * task)override{
+        for (const BodyFeatures & bf: world_objects){
+            makeBody(w, bf);
+        }
+        bodies_dump(w);
+    }
+
+};
+
+/**
+ * @brief Makes a feature for every other point and builds only those in the way of task
+ * 
+ */
+class EveryOtherFeatureBuilder: public virtual WorldPointBuilder{
+    protected:
+    std::vector <BodyFeatures> getFeatures(const CoordinateContainer & current, b2Transform start, CLUSTERING clustering)override{
+        std::vector <BodyFeatures> features;
+        bool toggle=true;
+        for (const auto & p: current){
+            if (toggle){
+                features.push_back(BodyFeatures(b2Transform(b2Vec2(p.x, p.y), b2Rot(0))));
+            }
+            toggle=!toggle;
+        }
+        return features;
+    }
+};
+
+/**
+ * @brief Makes a feature for every other point and builds all points
+ */
+class EveryOtherPointBuilder: public virtual EveryOtherFeatureBuilder, public virtual EverythingBuilder{
+    protected:
+    std::vector <BodyFeatures> getFeatures(const CoordinateContainer & current, b2Transform start, CLUSTERING clustering)override{
+        return EveryOtherFeatureBuilder::getFeatures(current, start, clustering);
+    }
+
+    void buildWorld(b2World & w, b2Transform start, Direction d, Disturbance disturbance, float halfWindowWidth, CLUSTERING clustering, Task * task)override{
+        EverythingBuilder::buildWorld(w, start, d, disturbance, halfWindowWidth, clustering, task);
+    }
+};
+
 const bool DEBUG=true;
 
 int main(int argc, char **argv) {

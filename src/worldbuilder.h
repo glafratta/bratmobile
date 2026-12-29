@@ -10,7 +10,7 @@ class WorldBuilder{
     int bodies=0;
     std::vector <BodyFeatures> world_objects;    
     friend class Configurator;
-    public:
+    
     enum CLUSTERING{BOX=0, KMEANS=1, PARTITION=2}; //BOX: bounding box around points
         struct CompareCluster{
         CompareCluster()=default;
@@ -122,10 +122,6 @@ class WorldBuilder{
         iteration+=i;
     }
 
-    // b2Body * get_robot(b2World *);
-
-    // b2Fixture * get_chassis(b2Body *);
-
     /**
      * @brief Makes the robot attention window, i.e. a distal sensor which is comprised between the extremes of the robot body and the disturbance
      *  
@@ -156,49 +152,6 @@ class WorldBuilder{
 
 };
 
-/**
- * ALTERNATIVE WORLDBUILDERS
- */
-
-/**
- * @brief Each point is an object but each time the world is built, only the points in the way of the task are constructed
- */
-class WorldPointBuilder: public WorldBuilder{
-    protected:
-    virtual std::vector <BodyFeatures> getFeatures(const CoordinateContainer & current, b2Transform start, CLUSTERING clustering)override;
-};
-
-/**
- * @brief Builds all points for each task 
- * 
- */
-class EverythingBuilder: public virtual WorldPointBuilder{
-    protected:
-    virtual void buildWorld(b2World & w, b2Transform start, Direction d, Disturbance disturbance, float halfWindowWidth, CLUSTERING clustering, Task * task)override;
-};
-
-/**
- * @brief Makes a feature for every other point and builds only those in the way of task
- * 
- */
-class EveryOtherFeatureBuilder: public virtual WorldPointBuilder{
-    protected:
-    std::vector <BodyFeatures> getFeatures(const CoordinateContainer & current, b2Transform start, CLUSTERING clustering)override;
-};
-
-/**
- * @brief Makes a feature for every other point and builds all points
- */
-class EveryOtherPointBuilder: public virtual EveryOtherFeatureBuilder, public virtual EverythingBuilder{
-    protected:
-    std::vector <BodyFeatures> getFeatures(const CoordinateContainer & current, b2Transform start, CLUSTERING clustering)override{
-        return EveryOtherFeatureBuilder::getFeatures(current, start, clustering);
-    }
-
-    void buildWorld(b2World & w, b2Transform start, Direction d, Disturbance disturbance, float halfWindowWidth, CLUSTERING clustering, Task * task)override{
-        EverythingBuilder::buildWorld(w, start, d, disturbance, halfWindowWidth, clustering, task);
-    }
-};
 
 /**
  * @brief Gets all points in the way of the task and makes a body which is a bounding upright box around all points
