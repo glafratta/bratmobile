@@ -21,11 +21,6 @@ namespace math {
 
 	void InvMul(const b2Transform&, Disturbance&);
 
-	cv::Mat cv_affine_matrix33(const b2Transform &); //returns an opencv object
-
-	b2Transform transform_2d(const cv::Mat&); //bets box2d 2dtransform from 3x3 matrix
-
-	b2Transform solveAxB(const b2Transform& x, const b2Transform & B); //solve for A
 };
 
 /**
