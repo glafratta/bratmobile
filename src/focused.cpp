@@ -355,7 +355,7 @@ void FocusedConfigurator::transitionMatrix(vertexDescriptor v, Direction d, vert
 			auto defaultVisited=gt::visitedEdge(gt::outEdges(transitionSystem, v, DEFAULT), transitionSystem, currentVertex);
 			if (!defaultVisited.first){ //used to be just the inside of this statement
 				transitionSystem[v].options = {DEFAULT};
-				if ((src==currentVertex && controlGoal.getAffordance()==PURSUE && SignedVectorLength(controlGoal.get_disturbance().bf.pose.p)<0) ){
+				if ((src==currentVertex && controlGoal.getAffordance()==PURSUE && controlGoal.get_disturbance().bf.pose.p.x<0) ){ //control goal is behind robot
 					transitionSystem[v].options.push_back(d);
 				}
 			}

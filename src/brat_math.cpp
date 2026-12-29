@@ -70,53 +70,6 @@ void math::InvMul(const b2Transform& deltaPose, Disturbance& d){
 }
 
 
-
-
-
-
-cv::Mat math::cv_affine_matrix33(const b2Transform & t){
-	cv::Point2f p(t.p.x, t.p.y);
-	double angle=double(t.q.GetAngle())*double(1/DEG_TO_RAD_K), scale=1.0; 
-	cv::Mat result=cv::getRotationMatrix2D(p, angle, scale);
-	return result;
-	
-}
-
-b2Transform math::transform_2d(const cv::Mat & m){
-	if (m.rows<2 || m.cols<3){
-		throw std::invalid_argument("not 2x3 matrix");
-	} 
-	b2Transform result; 
-	float x=m.at<double>(0, 2);
-	float y=m.at<double>(1, 2);
-	float s=m.at<double>(0,1);
-	float c=m.at<double>(0,0);
-	float t=atan2(-m.at<double>(0,1), m.at<double>(0,0));
-	result.p.x=x;
-	result.p.y=y;
-	result.q.Set(t);
-	return result;
-}
-
-b2Transform math::solveAxB(const b2Transform& x, const b2Transform & B){ //
-	cv::Point2f p(x.p.x, x.p.y);
-	double angle=double(x.q.GetAngle())*double(1/DEG_TO_RAD_K), scale=1.0; 
-	cv::Mat x_matrix(3, 3, CV_32F);
-	x_matrix.at<float>(0,0)=x.q.c;
-	x_matrix.at<float>(1,1)=x.q.c;
-	x_matrix.at<float>(0,1)=x.q.s;
-	x_matrix.at<float>(1,0)=-x.q.s;
-	x_matrix.at<float>(0,2)=x.p.x;
-	x_matrix.at<float>(1,2)=x.p.y;
-	x_matrix.at<float>(2,0)=0;
-	x_matrix.at<float>(2,1)=0;
-	x_matrix.at<float>(2,2)=1;
-    cv::Mat x_inv_matrix=x_matrix.inv();
-    b2Transform x_inv= math::transform_2d(x_inv_matrix);
-	
-	return b2Mul(B, x_inv);
-}
-
 void calc_transform(b2Transform & result, b2Transform t_new, b2Transform t_prev){
     float dot=b2Dot(t_new.p, t_prev.p);
     float denom=(t_new.p.Length() * t_prev.p.Length());
