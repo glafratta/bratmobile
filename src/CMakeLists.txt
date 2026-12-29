@@ -8,7 +8,7 @@ file(GLOB SRC "*.cpp")
 #set(HEAD disturbance.h threshold.h configurator.h robot.h task.h graphTools.h const.h measurement.h worldbuilder.h sensor.h debug.h brat_math.h planner.h control_interface.h)
 file(GLOB HEAD "*.h")
 
-set(PUB_HEAD disturbance.h threshold.h configurator.h task.h graphTools.h const.h measurement.h worldbuilder.h sensor.h debug.h brat_math.h planner.h control_interface.h)
+set(PUB_HEAD configurator.h)
 
 
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
